@@ -6,6 +6,21 @@
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
             <t t-set="is_fr" t-value="lang == 'fr'"/>
+            <t t-set="head">
+                <script>
+                    (function () {
+                        var vp = document.querySelector('meta[name="viewport"]');
+                        if (vp) {
+                            vp.setAttribute('content', 'width=1280');
+                        } else {
+                            vp = document.createElement('meta');
+                            vp.name = 'viewport';
+                            vp.content = 'width=1280';
+                            document.head.appendChild(vp);
+                        }
+                    })();
+                </script>
+            </t>
             <style>
                 html, body {
                     margin: 0;
@@ -19,6 +34,7 @@
                 }
                 .born-kiosk-screen {
                     min-height: 100vh;
+                    min-width: 1200px;
                     display: flex;
                     flex-direction: column;
                     background-color: #FFFFFF;
