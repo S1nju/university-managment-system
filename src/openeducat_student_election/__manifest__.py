@@ -1,0 +1,22 @@
+{
+    'name': 'OpenEduCat Student Election & Governance',
+    'version': '18.0.1.0.0',
+    'license': 'LGPL-3',
+    'category': 'Education',
+    'summary': 'Student elections for Class, Promo, and School Heads with tiered problem reporting',
+    'author': 'Mahara / OpenEduCat Custom',
+    'depends': ['openeducat_core', 'mail'],
+    'data': [
+        'security/election_security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
+        'views/department_view.xml',
+        'views/election_view.xml',
+        'views/problem_view.xml',
+        'views/student_view.xml',
+        'menu/election_menu.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_op_student_rep" model="res.groups">
+        <field name="name">Student Representative</field>
+        <field name="category_id" ref="openeducat_core.module_category_openeducat"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Election Rules -->
+    <record id="rule_op_student_election_admin" model="ir.rule">
+        <field name="name">Student Election: Admin All</field>
+        <field name="model_id" ref="model_op_student_election"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_op_student_election_user" model="ir.rule">
+        <field name="name">Student Election: Users Read Active/Closed</field>
+        <field name="model_id" ref="model_op_student_election"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('state', 'in', ['active', 'closed'])]</field>
+    </record>
+
+    <!-- Problem Visibility Rules -->
+    <record id="rule_op_student_problem_admin" model="ir.rule">
+        <field name="name">Student Problem: Admin All</field>
+        <field name="model_id" ref="model_op_student_problem"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_op_student_problem_faculty_hod" model="ir.rule">
+        <field name="name">Student Problem: HOD &amp; Faculty by Department</field>
+        <field name="model_id" ref="model_op_student_problem"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[
+            '|', '|',
+            ('department_head_id.partner_id.user_ids', 'in', [user.id]),
+            ('department_head_id.emp_id.user_id', '=', user.id),
+            '&amp;', ('department_head_id', '=', False), ('department_id', 'in', user.department_ids.ids)
+        ]</field>
+    </record>
+
+    <record id="rule_op_student_problem_student_hierarchy" model="ir.rule">
+        <field name="name">Student Problem: Reporter &amp; Student Representative Hierarchy</field>
+        <field name="model_id" ref="model_op_student_problem"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[
+            '|', '|',
+            ('reporter_id.user_id', '=', user.id),
+            ('promo_head_ids.user_id', '=', user.id),
+            ('school_head_ids.user_id', '=', user.id)
+        ]</field>
+    </record>
+</odoo>

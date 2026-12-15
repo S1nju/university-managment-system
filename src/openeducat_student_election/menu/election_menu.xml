@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_op_student_governance_root"
+              name="Student Governance"
+              parent="openeducat_core.menu_op_school_root"
+              sequence="35"/>
+
+    <menuitem id="menu_op_student_elections"
+              name="Elections"
+              parent="menu_op_student_governance_root"
+              sequence="10"
+              action="act_open_op_student_election_view"/>
+
+    <menuitem id="menu_op_student_problems"
+              name="Reported Problems"
+              parent="menu_op_student_governance_root"
+              sequence="20"
+              action="act_open_op_student_problem_view"/>
+</odoo>

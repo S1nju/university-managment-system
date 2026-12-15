@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_problem_list" model="ir.ui.view">
+        <field name="name">op.student.problem.list</field>
+        <field name="model">op.student.problem</field>
+        <field name="arch" type="xml">
+            <list string="Reported Problems">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="reporter_id"/>
+                <field name="reporter_level"/>
+                <field name="category"/>
+                <field name="priority" widget="priority"/>
+                <field name="department_id" optional="show"/>
+                <field name="department_head_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'reported'"
+                       decoration-info="state in ('in_review', 'escalated')"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_op_student_problem_form" model="ir.ui.view">
+        <field name="name">op.student.problem.form</field>
+        <field name="model">op.student.problem</field>
+        <field name="arch" type="xml">
+            <form string="Problem Report">
+                <header>
+                    <button name="action_review" string="Mark In Review" type="object"
+                            class="oe_highlight" invisible="state != 'reported'"
+                            groups="openeducat_core.group_op_back_office_admin,openeducat_core.group_op_faculty"/>
+                    <button name="action_escalate" string="Escalate" type="object"
+                            invisible="state not in ('reported', 'in_review')"/>
+                    <button name="action_resolve" string="Resolve" type="object"
+                            class="oe_highlight" invisible="state in ('resolved', 'closed')"
+                            groups="openeducat_core.group_op_back_office_admin,openeducat_core.group_op_faculty"/>
+                    <button name="action_close" string="Close" type="object"
+                            invisible="state != 'resolved'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="reported,in_review,escalated,resolved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Reference</span>
+                        <h1>
+                            <field name="reference"/>
+                        </h1>
+                        <h2>
+                            <field name="name" placeholder="Problem Summary..."/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reporter_id"/>
+                            <field name="reporter_level"/>
+                            <field name="category"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="batch_id"/>
+                            <field name="course_id"/>
+                            <field name="department_id"/>
+                            <field name="department_head_id"/>
+                            <field name="visible_to_summary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Problem Details">
+                            <field name="description" placeholder="Describe the issue in detail..."/>
+                        </page>
+                        <page name="resolution" string="Resolution">
+                            <group>
+                                <field name="resolved_by_id"/>
+                                <field name="resolved_date"/>
+                            </group>
+                            <field name="resolution_note" placeholder="Official response or resolution notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_op_student_problem_search" model="ir.ui.view">
+        <field name="name">op.student.problem.search</field>
+        <field name="model">op.student.problem</field>
+        <field name="arch" type="xml">
+            <search string="Search Problems">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="reporter_id"/>
+                <field name="department_id"/>
+                <filter string="Open" name="open_problems"
+                        domain="[('state', 'in', ('reported', 'in_review', 'escalated'))]"/>
+                <filter string="Resolved" name="resolved_problems"
+                        domain="[('state', '=', 'resolved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Reporter Level" name="group_level"
+                            context="{'group_by': 'reporter_level'}"/>
+                    <filter string="Department" name="group_dept"
+                            context="{'group_by': 'department_id'}"/>
+                    <filter string="Status" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="act_open_op_student_problem_view" model="ir.actions.act_window">
+        <field name="name">Reported Problems</field>
+        <field name="res_model">op.student.problem</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_op_student_problem_search"/>
+    </record>
+</odoo>

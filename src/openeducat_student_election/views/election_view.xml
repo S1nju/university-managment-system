@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_election_list" model="ir.ui.view">
+        <field name="name">op.student.election.list</field>
+        <field name="model">op.student.election</field>
+        <field name="arch" type="xml">
+            <list string="Student Elections">
+                <field name="name"/>
+                <field name="level"/>
+                <field name="batch_id" optional="show"/>
+                <field name="course_id" optional="show"/>
+                <field name="department_id" optional="show"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="total_votes"/>
+                <field name="winner_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state in ('closed', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_op_student_election_form" model="ir.ui.view">
+        <field name="name">op.student.election.form</field>
+        <field name="model">op.student.election</field>
+        <field name="arch" type="xml">
+            <form string="Student Election">
+                <header>
+                    <button name="action_start" string="Start Election" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_close" string="Close &amp; Elect Winner" type="object"
+                            class="oe_highlight" invisible="state != 'active'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'active')"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('closed', 'cancelled')"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. 2026 Class A Representative Election"
+                                   readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="level" readonly="state != 'draft'"/>
+                            <field name="batch_id" invisible="level != 'class'"
+                                   required="level == 'class'" readonly="state != 'draft'"/>
+                            <field name="course_id" invisible="level != 'promo'"
+                                   required="level == 'promo'" readonly="state != 'draft'"/>
+                            <field name="department_id" invisible="level == 'school'"/>
+                        </group>
+                        <group>
+                            <field name="academic_year_id" readonly="state != 'draft'"/>
+                            <field name="start_date" readonly="state != 'draft'"/>
+                            <field name="end_date" readonly="state != 'draft'"/>
+                            <field name="total_votes"/>
+                            <field name="winner_id" invisible="not winner_id"/>
+                            <field name="user_has_voted" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="candidates" string="Candidates">
+                            <field name="candidate_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="student_id"/>
+                                    <field name="manifesto"/>
+                                    <field name="vote_count"/>
+                                    <button name="action_vote" string="Vote" type="object"
+                                            class="btn-primary"
+                                            invisible="parent.state != 'active' or parent.user_has_voted"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="votes" string="Votes"
+                              groups="openeducat_core.group_op_back_office_admin">
+                            <field name="vote_ids" readonly="1">
+                                <list>
+                                    <field name="voter_id"/>
+                                    <field name="candidate_id"/>
+                                    <field name="vote_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_op_student_election_search" model="ir.ui.view">
+        <field name="name">op.student.election.search</field>
+        <field name="model">op.student.election</field>
+        <field name="arch" type="xml">
+            <search string="Search Elections">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <filter string="Active" name="active_elections" domain="[('state', '=', 'active')]"/>
+                <filter string="Closed" name="closed_elections" domain="[('state', '=', 'closed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Level" name="group_level" context="{'group_by': 'level'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="act_open_op_student_election_view" model="ir.actions.act_window">
+        <field name="name">Student Elections</field>
+        <field name="res_model">op.student.election</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_op_student_election_search"/>
+    </record>
+</odoo>

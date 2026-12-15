@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_op_student_election_admin,op.student.election.admin,model_op_student_election,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_election_faculty,op.student.election.faculty,model_op_student_election,openeducat_core.group_op_faculty,1,0,0,0
+access_op_student_election_user,op.student.election.user,model_op_student_election,base.group_user,1,0,0,0
+access_op_student_election_portal,op.student.election.portal,model_op_student_election,base.group_portal,1,0,0,0
+access_op_student_election_candidate_admin,op.student.election.candidate.admin,model_op_student_election_candidate,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_election_candidate_faculty,op.student.election.candidate.faculty,model_op_student_election_candidate,openeducat_core.group_op_faculty,1,0,0,0
+access_op_student_election_candidate_user,op.student.election.candidate.user,model_op_student_election_candidate,base.group_user,1,0,0,0
+access_op_student_election_candidate_portal,op.student.election.candidate.portal,model_op_student_election_candidate,base.group_portal,1,0,0,0
+access_op_student_election_vote_admin,op.student.election.vote.admin,model_op_student_election_vote,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_election_vote_user,op.student.election.vote.user,model_op_student_election_vote,base.group_user,1,0,1,0
+access_op_student_election_vote_portal,op.student.election.vote.portal,model_op_student_election_vote,base.group_portal,1,0,1,0
+access_op_student_problem_admin,op.student.problem.admin,model_op_student_problem,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_problem_faculty,op.student.problem.faculty,model_op_student_problem,openeducat_core.group_op_faculty,1,1,0,0
+access_op_student_problem_user,op.student.problem.user,model_op_student_problem,base.group_user,1,1,1,0
+access_op_student_problem_portal,op.student.problem.portal,model_op_student_problem,base.group_portal,1,1,1,0

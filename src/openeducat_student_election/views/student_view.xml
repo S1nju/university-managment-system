@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_form_election" model="ir.ui.view">
+        <field name="name">op.student.form.election</field>
+        <field name="model">op.student</field>
+        <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_active_elections" type="object"
+                        class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="active_election_count == 0">
+                    <field name="active_election_count" widget="statinfo" string="Active Elections"/>
+                </button>
+                <button name="action_report_problem" type="object"
+                        class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not is_representative">
+                    <field name="reported_problem_count" widget="statinfo" string="Report Problem"/>
+                </button>
+            </div>
+
+            <notebook position="inside">
+                <page name="student_governance" string="Governance &amp; Elections">
+                    <group string="Representative Role">
+                        <group>
+                            <field name="representative_level"/>
+                            <field name="is_representative" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="represented_batch_id"
+                                   invisible="representative_level != 'class'"/>
+                            <field name="represented_course_id"
+                                   invisible="representative_level not in ('class', 'promo')"/>
+                        </group>
+                    </group>
+
+                    <group string="Active Elections" invisible="active_election_count == 0"/>
+                    <field name="active_election_ids" readonly="1"
+                           invisible="active_election_count == 0">
+                        <list>
+                            <field name="name"/>
+                            <field name="level"/>
+                            <field name="batch_id"/>
+                            <field name="course_id"/>
+                            <field name="end_date"/>
+                            <field name="user_has_voted"/>
+                        </list>
+                    </field>
+
+                    <group string="Reported Problems" invisible="not is_representative"/>
+                    <field name="reported_problem_ids" invisible="not is_representative">
+                        <list>
+                            <field name="reference"/>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="visible_to_summary"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>
