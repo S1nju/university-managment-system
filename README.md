@@ -1,45 +1,51 @@
-# OpenEduCat ERP & Student Governance (Odoo 18.0)
+# ENPO Oran — University Management System (Odoo 18 + OpenEduCat)
 
-University & school management system built on **OpenEduCat 18.0** with a custom **Student Election & Governance** module (`openeducat_student_election`).
+University management, student governance, and career platform built on **Odoo 18.0** and **OpenEduCat** for **École Nationale Polytechnique d'Oran — Maurice Audin (ENPO)**.
 
-## Modules
+![ENPO Oran Landing Page](docs/screenshots/01_landing_hero.png)
 
-Located in [src/](src/):
+## Documentation
 
-- **OpenEduCat Core & Suite (`openeducat_*`, `theme_web_openeducat`)**:
-  - Students (`op.student`), Faculties (`op.faculty`), Departments (`op.department`), Programs (`op.program`), Courses / Promos (`op.course`), Batches / Classes (`op.batch`), Subjects (`op.subject`).
-  - Admissions, Attendance, Assignments, Classroom, Exams, Facility, Fees, Library, Parents, Timetable, and Website Theme.
-- **Student Election & Governance (`openeducat_student_election`)**:
-  - **Head of Department (`head_id`)** on `op.department`.
-  - **Student Elections (`op.student.election`)** for three levels:
-    1. **Head of Class** (`op.batch`)
-    2. **Head of Promo** (`op.course`)
-    3. **Head of All School Students**
-  - **Student Profile Integration**: Active elections appear on the student profile (`op.student`) so eligible students can vote directly.
-  - **Tiered Problem Reporting (`op.student.problem`)**: Elected representatives can report problems that automatically route to higher-level representatives, the Head of Department, and Administrators based on level.
+- **[Visual Workflows & Screenshots](docs/workflows.md)** — Walkthroughs with live screenshots for the Landing Page, Student Portal, Company Portal, Elections, Problem Reporting, Timetable, Exams, and Admin/Tutor Backend.
+- **[Modular Architecture & Data Models](docs/modules.md)** — Full inventory of the 15 OpenEduCat & custom ENPO modules, dependency graph, and entity-relationship diagram.
+- **[Technical Architecture (10,000+ Users)](docs/architecture.md)** — Production scaling guide with Nginx reverse proxy config, WebSocket routing, Odoo multi-worker tuning, PgBouncer pooling, and Redis.
 
-## Local Setup
+---
 
-### Requirements
-- Docker and Docker Compose
+## Key Features
 
-### Start Locally
+- **ENPO Academic Structure**: 5 Engineering Departments (`GIMA`, `GE`, `GM`, `GP`, `CPST`), Specialties, Batches, Admissions, Timetable (`op.session`), and Exams (`op.exam`, `op.result.line`).
+- **Student Governance (`openeducat_student_election`)**: Head of Department (`head_id`), 3-tier student elections (Head of Class, Head of Promo, Head of All School Students), and hierarchical problem escalation.
+- **Career Hub, Gamification & Store (`openeducat_student_jobs`)**:
+  - **Company Portal**: Admin-validated partner companies post side jobs with photos, schedules, `max_candidates` (auto-closing when full), and Campus Points rewards.
+  - **Student Portal**: Full-height sidebar dashboard with Numeric ID, auto-attached CV, Timetable Conflict Warnings, Weekly Timetable Calendar, Exam Grades, Campus Points, and **Reward Store / My Benefits**.
+
+---
+
+## Quick Start (Local Docker)
+
 ```bash
 docker compose up -d
 ```
 
-- Web interface: [http://localhost:8069](http://localhost:8069)
-- Containers: `openeducat-odoo` and `openeducat-db` (project `openeducat-erp`).
+- **Website / ENPO Landing**: [http://localhost:8069/](http://localhost:8069/)
+- **Odoo Admin Backend**: [http://localhost:8069/odoo](http://localhost:8069/odoo)
 
-*(If you have another Odoo/Postgres stack running on ports `8069` or `5432`, update the host port mappings in `docker-compose.yml` before starting.)*
+### Demo Accounts (`openeducat_demo`)
 
-### Install / Upgrade Modules via CLI
+| Role | Login | Password | Portal / Entry |
+| :--- | :--- | :--- | :--- |
+| **Student (ENPO ING-3 IA, Head of Class)** | `student@openeducat.com` | `student` | [Student Portal](http://localhost:8069/campus/profile) |
+| **Partner Company (Oran Tech Hub)** | `company@orantechhub.dz` | `company` | [Company Portal](http://localhost:8069/campus/company) |
+| **Administrator / Tutor** | `admin` | `admin` | [Odoo Backend](http://localhost:8069/odoo) |
+
+### Upgrade Modules & Run Tests
+
 ```bash
-docker exec -it openeducat-odoo odoo -i openeducat_erp,openeducat_student_election -d odoo --stop-after-init
+# Upgrade custom modules
+docker exec -it openeducat-odoo odoo -u openeducat_student_election,openeducat_student_jobs -d openeducat_demo --stop-after-init
 docker restart openeducat-odoo
-```
 
-### Run Tests
-```bash
-docker exec -it openeducat-odoo odoo -i openeducat_core,openeducat_student_election -d test_db --test-enable --stop-after-init
+# Run automated tests
+docker exec -it openeducat-odoo odoo -i openeducat_core,openeducat_student_election,openeducat_student_jobs -d test_db --test-enable --stop-after-init
 ```
