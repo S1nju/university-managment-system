@@ -1,98 +1,178 @@
-/* Antigravity Design System for ENPO Campus Hub */
+/* ENPO Oran Editorial Design System (Inspired by Eduzin) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
-    --enpo-navy: #0f172a;
-    --enpo-blue: #1e3a8a;
-    --enpo-cyan: #0284c7;
-    --enpo-accent: #06b6d4;
-    --enpo-bg: #f1f5f9;
-    --enpo-glass: rgba(255, 255, 255, 0.82);
-    --enpo-border: rgba(255, 255, 255, 0.55);
+    --eduzin-forest: #163832;
+    --eduzin-forest-light: #1E4941;
+    --eduzin-lime: #C8F169;
+    --eduzin-lime-hover: #D8F78B;
+    --eduzin-cream: #F9F8F4;
+    --eduzin-ink: #111C19;
+    --eduzin-muted: #5A6B66;
+    --eduzin-border: #E2E8E5;
 }
 
 .enpo-canvas {
-    background: radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.08), transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(30, 58, 138, 0.08), transparent 45%),
-                var(--enpo-bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--eduzin-cream);
+    color: var(--eduzin-ink);
     min-height: 85vh;
 }
 
-/* Sub-navbar */
+/* Minimal Forest Navbar */
 .enpo-subnav {
-    background: rgba(15, 23, 42, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--eduzin-forest);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     position: sticky;
     top: 0;
     z-index: 900;
 }
 
 .enpo-subnav .nav-link {
-    color: rgba(255, 255, 255, 0.82);
-    font-weight: 500;
-    padding: 0.55rem 1rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.9rem;
     border-radius: 999px;
-    transition: all 0.3s ease-out;
+    transition: color 0.25s ease, background-color 0.25s ease;
 }
 
 .enpo-subnav .nav-link:hover,
 .enpo-subnav .nav-link.active {
     color: #fff;
-    background: rgba(6, 182, 212, 0.22);
+    background: rgba(255, 255, 255, 0.1);
 }
 
-/* Hero with Spatial Depth */
-.enpo-hero {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+/* Lime Pill CTA */
+.btn-eduzin-lime {
+    background-color: var(--eduzin-lime);
+    color: var(--eduzin-ink);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 1.4rem;
+    transition: transform 0.25s ease, background-color 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.btn-eduzin-lime:hover {
+    background-color: var(--eduzin-lime-hover);
+    color: var(--eduzin-ink);
+    transform: translateY(-2px);
+}
+
+.btn-eduzin-dark {
+    background-color: var(--eduzin-forest);
     color: #fff;
-    position: relative;
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    border: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.3rem;
+    transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.btn-eduzin-dark:hover {
+    background-color: var(--eduzin-forest-light);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Forest Hero */
+.enpo-forest-section {
+    background-color: var(--eduzin-forest);
+    color: #fff;
+}
+
+.enpo-display-title {
+    font-size: clamp(2.3rem, 4.5vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+}
+
+.enpo-hero-image-wrap {
+    border-radius: 18px;
     overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
 }
 
-.enpo-hero::after {
-    content: "";
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    right: -120px;
-    top: -120px;
+.enpo-hero-image-wrap img {
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+    display: block;
+}
+
+.enpo-seal-badge {
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(6, 182, 212, 0.28), transparent 70%);
-    pointer-events: none;
+    background: #fff;
+    color: var(--eduzin-forest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.72rem;
+    text-align: center;
+    line-height: 1.1;
+    border: 2px dashed var(--eduzin-lime);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
 }
 
-/* Glassmorphism & Floating 3D Cards */
+/* Clean Editorial Cards */
 .enpo-glass-card {
-    background: var(--enpo-glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--enpo-border);
+    background: #FFFFFF;
+    border: 1px solid var(--eduzin-border);
     border-radius: 16px;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease-out;
-    will-change: transform;
+    box-shadow: 0 10px 30px rgba(17, 28, 25, 0.04);
+    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
 }
 
 .enpo-glass-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 28px 50px rgba(15, 23, 42, 0.11);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(17, 28, 25, 0.08);
 }
 
-.enpo-stat-pill {
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    padding: 1rem 1.25rem;
+.enpo-photo-frame {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 32px rgba(17, 28, 25, 0.08);
+}
+
+.enpo-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.enpo-stat-num {
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--eduzin-ink);
+    line-height: 1;
 }
 
 /* LinkedIn-style Job List Item */
 .enpo-job-item {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--eduzin-border);
     border-radius: 14px;
     padding: 1.15rem;
-    transition: transform 0.3s ease-out, border-color 0.3s ease-out, box-shadow 0.3s ease-out;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     cursor: pointer;
     text-decoration: none;
     color: inherit;
@@ -100,35 +180,36 @@
 }
 
 .enpo-job-item:hover {
-    transform: translateY(-3px);
-    border-color: var(--enpo-cyan);
-    box-shadow: 0 14px 28px rgba(2, 132, 199, 0.09);
+    transform: translateY(-2px);
+    border-color: var(--eduzin-forest);
+    box-shadow: 0 12px 24px rgba(22, 56, 50, 0.08);
 }
 
 .enpo-job-item.active {
-    border-color: var(--enpo-blue);
-    background: #f0f9ff;
-    box-shadow: 0 14px 28px rgba(30, 58, 138, 0.12);
+    border-color: var(--eduzin-forest);
+    background: #F2F7F5;
+    box-shadow: 0 12px 24px rgba(22, 56, 50, 0.1);
 }
 
 .enpo-avatar-badge {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #1e3a8a, #06b6d4);
-    color: #fff;
+    background: var(--eduzin-forest);
+    color: var(--eduzin-lime);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 1.1rem;
+    font-weight: 800;
+    font-size: 1rem;
     flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .enpo-glass-card,
     .enpo-job-item,
-    .enpo-subnav .nav-link {
+    .btn-eduzin-lime,
+    .btn-eduzin-dark {
         transition: none !important;
         transform: none !important;
     }

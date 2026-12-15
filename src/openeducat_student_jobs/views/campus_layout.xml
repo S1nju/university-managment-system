@@ -3,11 +3,12 @@
     <template id="campus_layout" name="ENPO Campus Layout">
         <t t-call="website.layout">
             <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer="defer"/>
-            <div class="enpo-subnav py-2">
-                <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="enpo-subnav py-3">
+                <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <a href="/campus" class="text-white text-decoration-none fw-bold d-flex align-items-center gap-2">
-                        <span class="badge bg-info text-dark">ENPO</span>
-                        <span>Oran Campus Hub</span>
+                        <img src="/openeducat_student_jobs/static/src/img/enpo_logo.png" alt="ENPO Oran"
+                             style="height: 34px; width: 34px; object-fit: contain; background: #fff; border-radius: 8px; padding: 2px;"/>
+                        <span class="fs-5 tracking-tight">ENPO<span style="color: #C8F169;">.oran</span></span>
                     </a>
                     <nav class="nav gap-1">
                         <a href="/campus" t-attf-class="nav-link #{active_nav == 'home' and 'active' or ''}">Home</a>
@@ -15,15 +16,19 @@
                         <a href="/campus/elections" t-attf-class="nav-link #{active_nav == 'elections' and 'active' or ''}">Elections</a>
                         <a href="/campus/problems" t-attf-class="nav-link #{active_nav == 'problems' and 'active' or ''}">Problems</a>
                         <a href="/campus/company" t-attf-class="nav-link #{active_nav == 'company' and 'active' or ''}">Companies</a>
-                        <a href="/campus/profile" t-attf-class="nav-link #{active_nav == 'profile' and 'active' or ''}">My Profile</a>
+                        <a href="/campus/profile" t-attf-class="nav-link #{active_nav == 'profile' and 'active' or ''}">Profile</a>
                     </nav>
                     <div class="d-flex align-items-center gap-2">
                         <t t-if="request.env.user._is_public()">
-                            <a href="/web/login?redirect=/campus" class="btn btn-sm btn-info fw-semibold rounded-pill px-3">Sign In</a>
+                            <a href="/web/login?redirect=/campus" class="btn btn-sm bg-white text-dark fw-bold rounded-pill px-3 py-2">
+                                Sign In
+                            </a>
                         </t>
                         <t t-else="">
                             <span class="text-white-50 small d-none d-md-inline"><t t-esc="request.env.user.name"/></span>
-                            <a href="/web/session/logout?redirect=/campus" class="btn btn-sm btn-outline-light rounded-pill px-3">Logout</a>
+                            <a href="/web/session/logout?redirect=/campus" class="btn btn-sm bg-white text-dark fw-semibold rounded-pill px-3">
+                                Logout
+                            </a>
                         </t>
                     </div>
                 </div>
