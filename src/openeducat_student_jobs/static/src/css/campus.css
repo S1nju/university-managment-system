@@ -1,13 +1,11 @@
-/* ENPO Oran Editorial Design System — Navy & Gold/Yellow */
+/* ENPO Oran Design System — Navy (#0D2B52) & Gold/Yellow (#F4B400) */
 
 :root {
     --enpo-navy: #0D2B52;
     --enpo-navy-light: #164078;
     --enpo-yellow: #F4B400;
-    --enpo-yellow-hover: #FFD028;
     --enpo-cream: #F8FAFC;
     --enpo-ink: #0F172A;
-    --enpo-muted: #526277;
     --enpo-border: #E2E8F0;
 }
 
@@ -18,111 +16,108 @@
     min-height: 85vh;
 }
 
-/* ENPO Yellow Pill CTA */
-.btn-eduzin-lime {
-    background-color: var(--enpo-yellow);
-    color: var(--enpo-navy);
-    font-weight: 700;
-    font-size: 0.82rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 999px;
-    padding: 0.65rem 1.4rem;
-    transition: transform 0.25s ease, background-color 0.25s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    text-decoration: none;
+/* Override & Restyle Existing Odoo Website Navbar */
+#wrapwrap > header .navbar {
+    background-color: var(--enpo-navy) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
 }
 
-.btn-eduzin-lime:hover {
-    background-color: var(--enpo-yellow-hover);
-    color: var(--enpo-navy);
-    transform: translateY(-2px);
-}
-
-.btn-eduzin-dark {
-    background-color: var(--enpo-navy);
-    color: #fff;
+#wrapwrap > header .navbar .nav-link,
+#wrapwrap > header .navbar .navbar-brand,
+#wrapwrap > header .navbar .dropdown-toggle {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 0.85rem;
     font-weight: 600;
-    font-size: 0.82rem;
-    letter-spacing: 0.03em;
-    border: none;
+    letter-spacing: 0.04em;
+}
+
+#wrapwrap > header .navbar .nav-link:hover,
+#wrapwrap > header .navbar .nav-link.active {
+    color: var(--enpo-yellow) !important;
+}
+
+#wrapwrap > header .navbar #top_menu {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
-    padding: 0.6rem 1.3rem;
-    transition: transform 0.25s ease, background-color 0.25s ease;
+    padding: 0.2rem 0.75rem;
 }
 
-.btn-eduzin-dark:hover {
-    background-color: var(--enpo-navy-light);
-    color: #fff;
-    transform: translateY(-2px);
+#wrapwrap > header .navbar .btn-primary,
+#wrapwrap > header .navbar a.btn {
+    background-color: #FFFFFF !important;
+    color: var(--enpo-navy) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
 }
 
-/* ENPO Navy Hero */
-.enpo-forest-section {
+/* Reference Hero Section (Navy Upper + Offset Photo Lower) */
+.enpo-hero-band {
     background-color: var(--enpo-navy);
-    color: #fff;
+    color: #FFFFFF;
+    padding-top: 4rem;
+    padding-bottom: 5rem;
 }
 
 .enpo-display-title {
-    font-size: clamp(2.3rem, 4.5vw, 3.8rem);
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.08;
+    line-height: 1.1;
 }
 
-.enpo-hero-image-wrap {
-    border-radius: 18px;
-    overflow: hidden;
+.enpo-hero-photo-split {
+    background: linear-gradient(to bottom, var(--enpo-navy) 0%, var(--enpo-navy) 45%, #FFFFFF 45%, #FFFFFF 100%);
     position: relative;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.28);
-    border: 2px solid rgba(244, 180, 0, 0.35);
 }
 
-.enpo-hero-image-wrap img {
+.enpo-hero-photo-box {
+    position: relative;
+    margin-left: 6%;
+}
+
+.enpo-hero-photo-box img {
     width: 100%;
-    height: 440px;
+    height: 430px;
     object-fit: cover;
     display: block;
 }
 
-.enpo-seal-badge {
-    width: 78px;
-    height: 78px;
+.enpo-seal-overlap {
+    width: 82px;
+    height: 82px;
     border-radius: 50%;
-    background: #fff;
+    background: #FFFFFF;
     color: var(--enpo-navy);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     text-align: center;
-    line-height: 1.1;
+    line-height: 1.15;
     border: 3px solid var(--enpo-yellow);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    position: absolute;
+    top: -41px;
+    left: 36px;
+    z-index: 5;
 }
 
-/* Editorial Cards */
+/* Standard Static Cards (No Hover Scale/Lift) */
 .enpo-glass-card {
     background: #FFFFFF;
     border: 1px solid var(--enpo-border);
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(13, 43, 82, 0.05);
-    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
-}
-
-.enpo-glass-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 36px rgba(13, 43, 82, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(13, 43, 82, 0.04);
 }
 
 .enpo-photo-frame {
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 16px 32px rgba(13, 43, 82, 0.08);
 }
 
 .enpo-photo-frame img {
@@ -133,20 +128,19 @@
 }
 
 .enpo-stat-num {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--enpo-navy);
     line-height: 1;
 }
 
-/* LinkedIn-style Job List Item */
+/* LinkedIn-style Job List Item (No Hover Scale) */
 .enpo-job-item {
-    background: #fff;
+    background: #FFFFFF;
     border: 1px solid var(--enpo-border);
-    border-radius: 14px;
-    padding: 1.15rem;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 12px;
+    padding: 1.1rem;
     cursor: pointer;
     text-decoration: none;
     color: inherit;
@@ -154,22 +148,19 @@
 }
 
 .enpo-job-item:hover {
-    transform: translateY(-2px);
     border-color: var(--enpo-navy);
-    box-shadow: 0 12px 24px rgba(13, 43, 82, 0.08);
 }
 
 .enpo-job-item.active {
     border-color: var(--enpo-navy);
     border-left: 4px solid var(--enpo-yellow);
     background: #F1F5F9;
-    box-shadow: 0 12px 24px rgba(13, 43, 82, 0.1);
 }
 
 .enpo-avatar-badge {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--enpo-navy);
     color: var(--enpo-yellow);
     display: flex;
@@ -183,7 +174,7 @@
 /* Student Dashboard Full-Page & Full-Height Sidebar */
 .enpo-portal-shell {
     display: flex;
-    min-height: calc(100vh - 58px);
+    min-height: calc(100vh - 64px);
     width: 100%;
 }
 
@@ -191,7 +182,7 @@
     width: 280px;
     flex-shrink: 0;
     background: var(--enpo-navy);
-    color: #fff;
+    color: #FFFFFF;
     padding: 1.5rem 1.25rem;
     display: flex;
     flex-direction: column;
@@ -200,7 +191,7 @@
 .enpo-portal-main {
     flex-grow: 1;
     padding: 2rem;
-    background: var(--eduzin-cream);
+    background: var(--enpo-cream);
     min-width: 0;
 }
 
@@ -212,23 +203,25 @@
         width: 100%;
         min-height: auto;
     }
+    .enpo-hero-photo-box {
+        margin-left: 0;
+    }
 }
 
 .enpo-sidebar-full .nav-link {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.8);
     font-weight: 600;
     font-size: 0.92rem;
     padding: 0.7rem 1rem;
-    border-radius: 12px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .enpo-sidebar-full .nav-link:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    color: #FFFFFF;
 }
 
 .enpo-sidebar-full .nav-link.active {
@@ -238,9 +231,9 @@
 }
 
 .enpo-calendar-col {
-    background: #fff;
+    background: #FFFFFF;
     border: 1px solid var(--enpo-border);
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 0.85rem;
     min-height: 240px;
 }
@@ -248,17 +241,7 @@
 .enpo-calendar-event {
     background: #EFF6FF;
     border-left: 4px solid var(--enpo-navy);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 0.6rem 0.75rem;
     margin-bottom: 0.6rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .enpo-glass-card,
-    .enpo-job-item,
-    .btn-eduzin-lime,
-    .btn-eduzin-dark {
-        transition: none !important;
-        transform: none !important;
-    }
 }

@@ -13,7 +13,6 @@
     <template id="campus_layout" name="ENPO Campus Layout">
         <t t-call="website.layout">
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"/>
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer="defer"/>
             <div class="enpo-canvas pb-5">
                 <t t-out="0"/>
             </div>
