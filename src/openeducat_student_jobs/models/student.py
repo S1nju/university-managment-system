@@ -1,8 +1,34 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class OpStudent(models.Model):
     _inherit = 'op.student'
+
+    student_numeric_id = fields.Char(
+        string='Numeric ID', copy=False, tracking=True,
+        help='Numeric university identification number used for job applications.')
+    cv_file = fields.Binary(string='CV / Resume', attachment=True)
+    cv_filename = fields.Char(string='CV Filename')
+
+    _sql_constraints = [
+        ('unique_student_numeric_id',
+         'unique(student_numeric_id)',
+         'Student Numeric ID must be unique!'),
+    ]
+
+    @api.constrains('student_numeric_id')
+    def _check_student_numeric_id(self):
+        for rec in self:
+            if rec.student_numeric_id and not rec.student_numeric_id.isdigit():
+                raise ValidationError(_('Student Numeric ID must contain digits only.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('student_numeric_id'):
+                vals['student_numeric_id'] = self.env['ir.sequence'].next_by_code('op.student.numeric.id') or False
+        return super().create(vals_list)
 
     matching_job_ids = fields.Many2many(
         'op.student.job', string='Recommended Side Jobs',

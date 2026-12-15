@@ -190,6 +190,11 @@ class OpStudentJobApplication(models.Model):
         'op.student', string='Student', required=True, ondelete='cascade',
         default=lambda self: self.env['op.student'].search(
             [('user_id', '=', self.env.uid)], limit=1))
+    student_numeric_id = fields.Char(
+        string='Student Numeric ID', related='student_id.student_numeric_id',
+        store=True, readonly=True)
+    cv_file = fields.Binary(string='Attached CV', attachment=True)
+    cv_filename = fields.Char(string='CV Filename')
     motivation = fields.Text(string='Cover Note / Availability')
     state = fields.Selection([
         ('submitted', 'Submitted'),
@@ -203,6 +208,16 @@ class OpStudentJobApplication(models.Model):
          'unique(job_id, student_id)',
          'You have already applied to this job offer!'),
     ]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('student_id') and not vals.get('cv_file'):
+                student = self.env['op.student'].sudo().browse(vals['student_id'])
+                if student.cv_file:
+                    vals['cv_file'] = student.cv_file
+                    vals['cv_filename'] = student.cv_filename or 'cv.pdf'
+        return super().create(vals_list)
 
     def action_shortlist(self):
         self.write({'state': 'shortlisted'})

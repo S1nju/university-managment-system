@@ -90,7 +90,10 @@
                         <page name="applications" string="Student Applications">
                             <field name="application_ids">
                                 <list>
+                                    <field name="student_numeric_id"/>
                                     <field name="student_id"/>
+                                    <field name="cv_filename" column_invisible="1"/>
+                                    <field name="cv_file" filename="cv_filename"/>
                                     <field name="motivation"/>
                                     <field name="state" widget="badge"/>
                                     <button name="action_shortlist" string="Shortlist" type="object"

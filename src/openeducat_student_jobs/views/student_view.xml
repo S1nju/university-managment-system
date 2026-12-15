@@ -17,6 +17,16 @@
 
             <notebook position="inside">
                 <page name="student_jobs" string="Side Jobs &amp; Applications">
+                    <group string="Career Profile">
+                        <group>
+                            <field name="student_numeric_id"/>
+                            <field name="cv_filename" invisible="1"/>
+                            <field name="cv_file" filename="cv_filename"/>
+                        </group>
+                        <group>
+                            <field name="campus_points"/>
+                        </group>
+                    </group>
                     <group string="Recommended Side Jobs (Filtered by Your Department &amp; Specialty)"/>
                     <field name="matching_job_ids" readonly="1">
                         <list>

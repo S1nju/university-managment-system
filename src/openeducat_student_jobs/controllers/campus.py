@@ -267,6 +267,24 @@ class CampusHubController(Website):
         except Exception as e:
             return request.redirect(f'/campus/profile?tab=store&err={quote_plus(str(e))}')
 
+    @http.route(['/campus/profile/cv'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_profile_cv(self, cv_upload=None, **kwargs):
+        import base64
+        student = self._get_current_student()
+        if not student:
+            return request.redirect('/campus/profile?err=No+student+profile+linked')
+        if not cv_upload or not getattr(cv_upload, 'filename', None):
+            return request.redirect('/campus/profile?err=Please+select+a+CV+file+to+upload')
+        try:
+            data = cv_upload.read()
+            student.sudo().write({
+                'cv_file': base64.b64encode(data),
+                'cv_filename': cv_upload.filename,
+            })
+            return request.redirect('/campus/profile?msg=CV+uploaded+and+saved+to+your+profile')
+        except Exception as e:
+            return request.redirect(f'/campus/profile?err={quote_plus(str(e))}')
+
     @http.route(['/campus/profile'], type='http', auth='user', website=True)
     def campus_profile(self, tab='overview', msg=None, err=None, **kwargs):
         student = self._get_current_student()

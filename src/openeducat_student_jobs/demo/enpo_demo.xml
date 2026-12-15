@@ -120,6 +120,7 @@
             <field name="represented_batch_id" ref="enpo_batch_ia_a"/>
             <field name="represented_course_id" ref="enpo_course_ia"/>
             <field name="bonus_points">350</field>
+            <field name="student_numeric_id">20260001</field>
         </record>
 
         <!-- ENPO Timetable Sessions for ING-3 IA -->

@@ -247,7 +247,10 @@
                             </t>
                             <div class="overflow-hidden">
                                 <div class="fw-semibold text-white text-truncate"><t t-esc="student.name"/></div>
-                                <div class="small text-white-50 text-truncate"><t t-esc="student.email or ''"/></div>
+                                <div class="small text-white-50 text-truncate">
+                                    <t t-if="student.student_numeric_id">ID: <t t-esc="student.student_numeric_id"/> • </t>
+                                    <t t-esc="student.email or ''"/>
+                                </div>
                             </div>
                         </div>
 
@@ -332,7 +335,7 @@
                                 </div>
                             </div>
 
-                            <div class="enpo-glass-card p-4">
+                            <div class="enpo-glass-card p-4 mb-4">
                                 <h5 class="fw-bold mb-3">ENPO Academic Enrollment</h5>
                                 <t t-foreach="student.course_detail_ids.filtered(lambda c: c.state == 'running')" t-as="sc">
                                     <div class="p-3 rounded-3 bg-light mb-2 d-flex justify-content-between align-items-center">
@@ -344,10 +347,35 @@
                                             </div>
                                         </div>
                                         <span class="badge" style="background: #0D2B52; color: #F4B400;">
-                                            <t t-esc="sc.roll_number or 'ENPO'"/>
+                                            <t t-esc="student.student_numeric_id or sc.roll_number or 'ENPO'"/>
                                         </span>
                                     </div>
                                 </t>
+                            </div>
+
+                            <div class="enpo-glass-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">My CV / Resume</h5>
+                                        <p class="small text-muted mb-0">
+                                            Your CV is automatically attached whenever you apply to a side job.
+                                        </p>
+                                    </div>
+                                    <t t-if="student.cv_file">
+                                        <a t-attf-href="/web/content/op.student/#{student.id}/cv_file/#{student.cv_filename or 'cv.pdf'}?download=true"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="fa fa-download me-1"/> <t t-esc="student.cv_filename or 'Download CV'"/>
+                                        </a>
+                                    </t>
+                                </div>
+                                <form action="/campus/profile/cv" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="file" name="cv_upload" class="form-control form-control-sm" style="max-width: 340px;" accept=".pdf,.doc,.docx" required="required"/>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <t t-if="student.cv_file">Update CV</t>
+                                        <t t-else="">Upload CV</t>
+                                    </button>
+                                </form>
                             </div>
                         </t>
 
