@@ -424,6 +424,127 @@
                                 </t>
                             </div>
                         </t>
+
+                        <!-- TAB: STUDENT AI ASSISTANT -->
+                        <t t-if="tab == 'agent'">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h3 class="h4 fw-bold mb-1">Student AI Assistant (Local • FR / EN)</h3>
+                                    <p class="text-muted small mb-0">
+                                        Ask in French or English to browse your portal, apply to jobs, vote, report problems, or redeem rewards.
+                                    </p>
+                                </div>
+                                <button id="enpoTabAiReset" type="button" class="btn btn-sm btn-outline-secondary">Reset Conversation</button>
+                            </div>
+                            <div class="enpo-glass-card p-4">
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre mon profil et mes points">Profil &amp; Points (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show matching side jobs">Side Jobs (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre les élections actives">Élections (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show reward store">Reward Store (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre mon emploi du temps">Timetable (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show my exam grades">Grades (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Explore le site">Crawl Site</button>
+                                </div>
+                                <div id="enpoTabAiMessages" class="p-3 rounded-3 bg-light border mb-3"
+                                     style="height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                                    <div class="p-3 rounded-3 bg-white border align-self-start" style="max-width: 85%;">
+                                        Bonjour <strong><t t-esc="student.first_name or student.name"/></strong> ! Je suis votre assistant IA étudiant local. Tapez une demande en français ou en anglais (ou tapez « aide » / « help »).
+                                    </div>
+                                </div>
+                                <div id="enpoTabCvBar" class="p-2 mb-3 rounded-3 bg-warning-subtle border d-none">
+                                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                                        <span class="small fw-semibold">CV requis :</span>
+                                        <input id="enpoTabCvFile" type="file" class="form-control form-control-sm" style="max-width: 320px;" accept=".pdf,.doc,.docx"/>
+                                        <button id="enpoTabCvBtn" type="button" class="btn btn-sm btn-primary">Téléverser CV &amp; Continuer</button>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="enpoTabAiCsrf" t-att-value="request.csrf_token()"/>
+                                <div class="input-group">
+                                    <input id="enpoTabAiInput" type="text" class="form-control" placeholder="Ex: Postule au job 1 / Vote pour Alex / Redeem Hoodie..."/>
+                                    <button id="enpoTabAiSend" type="button" class="btn btn-primary px-4 fw-semibold">Send</button>
+                                </div>
+                            </div>
+                            <script type="text/javascript">
+                            //<![CDATA[
+                            (function () {
+                                var msgs = document.getElementById('enpoTabAiMessages');
+                                var inp = document.getElementById('enpoTabAiInput');
+                                var btn = document.getElementById('enpoTabAiSend');
+                                var resetBtn = document.getElementById('enpoTabAiReset');
+                                var csrfEl = document.getElementById('enpoTabAiCsrf');
+                                var cvBar = document.getElementById('enpoTabCvBar');
+                                var cvFile = document.getElementById('enpoTabCvFile');
+                                var cvBtn = document.getElementById('enpoTabCvBtn');
+                                if (!msgs || !inp || !btn) return;
+
+                                function addMsg(txt, isUser, mutated) {
+                                    var d = document.createElement('div');
+                                    d.className = isUser ? 'p-3 rounded-3 text-white align-self-end' : 'p-3 rounded-3 bg-white border align-self-start';
+                                    if (isUser) { d.style.background = '#0D2B52'; }
+                                    d.style.maxWidth = '85%';
+                                    d.style.whiteSpace = 'pre-wrap';
+                                    d.textContent = txt;
+                                    msgs.appendChild(d);
+                                    if (mutated) {
+                                        var r = document.createElement('a');
+                                        r.href = '/campus/profile?tab=overview';
+                                        r.className = 'btn btn-sm btn-outline-success align-self-start';
+                                        r.textContent = 'Voir les changements / View Profile';
+                                        msgs.appendChild(r);
+                                    }
+                                    msgs.scrollTop = msgs.scrollHeight;
+                                }
+
+                                function send(text) {
+                                    var m = (text !== undefined ? text : inp.value).trim();
+                                    if (!m) return;
+                                    if (text === undefined) { inp.value = ''; }
+                                    addMsg(m, true, false);
+                                    var fd = new FormData();
+                                    fd.append('csrf_token', csrfEl.value);
+                                    fd.append('message', m);
+                                    fetch('/campus/ai/chat', { method: 'POST', body: fd })
+                                        .then(function (r) { return r.json(); })
+                                        .then(function (d) {
+                                            addMsg(d.reply || 'Error', false, !!d.mutated);
+                                            if (d.needs_cv) { cvBar.classList.remove('d-none'); }
+                                        })
+                                        .catch(function (e) { addMsg('Error: ' + e, false, false); });
+                                }
+
+                                btn.addEventListener('click', function () { send(); });
+                                inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+                                document.querySelectorAll('.enpo-tab-chip').forEach(function (c) {
+                                    c.addEventListener('click', function () { send(c.getAttribute('data-msg')); });
+                                });
+                                if (resetBtn) {
+                                    resetBtn.addEventListener('click', function () {
+                                        var fd = new FormData();
+                                        fd.append('csrf_token', csrfEl.value);
+                                        fetch('/campus/ai/reset', { method: 'POST', body: fd }).then(function () {
+                                            addMsg('Conversation réinitialisée / Reset complete.', false, false);
+                                        });
+                                    });
+                                }
+                                if (cvBtn) {
+                                    cvBtn.addEventListener('click', function () {
+                                        if (!cvFile.files || !cvFile.files[0]) return;
+                                        var fd = new FormData();
+                                        fd.append('csrf_token', csrfEl.value);
+                                        fd.append('cv_upload', cvFile.files[0]);
+                                        fetch('/campus/ai/upload_cv', { method: 'POST', body: fd })
+                                            .then(function (r) { return r.json(); })
+                                            .then(function (d) {
+                                                cvBar.classList.add('d-none');
+                                                addMsg(d.reply || 'CV uploaded.', false, !!d.mutated);
+                                            });
+                                    });
+                                }
+                            })();
+                            //]]>
+                            </script>
+                        </t>
                     </main>
                 </div>
             </t>
@@ -515,6 +636,10 @@
                             <a href="/campus/profile?tab=problems" t-attf-class="nav-link #{tab == 'problems' and 'active' or ''}">
                                 <span><i class="fa fa-exclamation-triangle me-2"/>Problems</span>
                                 <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(problems)"/></span>
+                            </a>
+                            <a href="/campus/profile?tab=agent" t-attf-class="nav-link #{tab == 'agent' and 'active' or ''}">
+                                <span><i class="fa fa-comments me-2"/>AI Assistant</span>
+                                <span class="badge bg-warning text-dark rounded-pill">FR/EN</span>
                             </a>
                         </nav>
                     </aside>
@@ -1003,6 +1128,127 @@
                                     </table>
                                 </t>
                             </div>
+                        </t>
+
+                        <!-- TAB: STUDENT AI ASSISTANT -->
+                        <t t-if="tab == 'agent'">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h3 class="h4 fw-bold mb-1">Student AI Assistant (Local • FR / EN)</h3>
+                                    <p class="text-muted small mb-0">
+                                        Ask in French or English to browse your portal, apply to jobs, vote, report problems, or redeem rewards.
+                                    </p>
+                                </div>
+                                <button id="enpoTabAiReset" type="button" class="btn btn-sm btn-outline-secondary">Reset Conversation</button>
+                            </div>
+                            <div class="enpo-glass-card p-4">
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre mon profil et mes points">Profil &amp; Points (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show matching side jobs">Side Jobs (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre les élections actives">Élections (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show reward store">Reward Store (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Montre mon emploi du temps">Timetable (FR)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Show my exam grades">Grades (EN)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary enpo-tab-chip" data-msg="Explore le site">Crawl Site</button>
+                                </div>
+                                <div id="enpoTabAiMessages" class="p-3 rounded-3 bg-light border mb-3"
+                                     style="height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                                    <div class="p-3 rounded-3 bg-white border align-self-start" style="max-width: 85%;">
+                                        Bonjour <strong><t t-esc="student.first_name or student.name"/></strong> ! Je suis votre assistant IA étudiant local. Tapez une demande en français ou en anglais (ou tapez « aide » / « help »).
+                                    </div>
+                                </div>
+                                <div id="enpoTabCvBar" class="p-2 mb-3 rounded-3 bg-warning-subtle border d-none">
+                                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                                        <span class="small fw-semibold">CV requis :</span>
+                                        <input id="enpoTabCvFile" type="file" class="form-control form-control-sm" style="max-width: 320px;" accept=".pdf,.doc,.docx"/>
+                                        <button id="enpoTabCvBtn" type="button" class="btn btn-sm btn-primary">Téléverser CV &amp; Continuer</button>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="enpoTabAiCsrf" t-att-value="request.csrf_token()"/>
+                                <div class="input-group">
+                                    <input id="enpoTabAiInput" type="text" class="form-control" placeholder="Ex: Postule au job 1 / Vote pour Alex / Redeem Hoodie..."/>
+                                    <button id="enpoTabAiSend" type="button" class="btn btn-primary px-4 fw-semibold">Send</button>
+                                </div>
+                            </div>
+                            <script type="text/javascript">
+                            //<![CDATA[
+                            (function () {
+                                var msgs = document.getElementById('enpoTabAiMessages');
+                                var inp = document.getElementById('enpoTabAiInput');
+                                var btn = document.getElementById('enpoTabAiSend');
+                                var resetBtn = document.getElementById('enpoTabAiReset');
+                                var csrfEl = document.getElementById('enpoTabAiCsrf');
+                                var cvBar = document.getElementById('enpoTabCvBar');
+                                var cvFile = document.getElementById('enpoTabCvFile');
+                                var cvBtn = document.getElementById('enpoTabCvBtn');
+                                if (!msgs || !inp || !btn) return;
+
+                                function addMsg(txt, isUser, mutated) {
+                                    var d = document.createElement('div');
+                                    d.className = isUser ? 'p-3 rounded-3 text-white align-self-end' : 'p-3 rounded-3 bg-white border align-self-start';
+                                    if (isUser) { d.style.background = '#0D2B52'; }
+                                    d.style.maxWidth = '85%';
+                                    d.style.whiteSpace = 'pre-wrap';
+                                    d.textContent = txt;
+                                    msgs.appendChild(d);
+                                    if (mutated) {
+                                        var r = document.createElement('a');
+                                        r.href = '/campus/profile?tab=overview';
+                                        r.className = 'btn btn-sm btn-outline-success align-self-start';
+                                        r.textContent = 'Voir les changements / View Profile';
+                                        msgs.appendChild(r);
+                                    }
+                                    msgs.scrollTop = msgs.scrollHeight;
+                                }
+
+                                function send(text) {
+                                    var m = (text !== undefined ? text : inp.value).trim();
+                                    if (!m) return;
+                                    if (text === undefined) { inp.value = ''; }
+                                    addMsg(m, true, false);
+                                    var fd = new FormData();
+                                    fd.append('csrf_token', csrfEl.value);
+                                    fd.append('message', m);
+                                    fetch('/campus/ai/chat', { method: 'POST', body: fd })
+                                        .then(function (r) { return r.json(); })
+                                        .then(function (d) {
+                                            addMsg(d.reply || 'Error', false, !!d.mutated);
+                                            if (d.needs_cv) { cvBar.classList.remove('d-none'); }
+                                        })
+                                        .catch(function (e) { addMsg('Error: ' + e, false, false); });
+                                }
+
+                                btn.addEventListener('click', function () { send(); });
+                                inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+                                document.querySelectorAll('.enpo-tab-chip').forEach(function (c) {
+                                    c.addEventListener('click', function () { send(c.getAttribute('data-msg')); });
+                                });
+                                if (resetBtn) {
+                                    resetBtn.addEventListener('click', function () {
+                                        var fd = new FormData();
+                                        fd.append('csrf_token', csrfEl.value);
+                                        fetch('/campus/ai/reset', { method: 'POST', body: fd }).then(function () {
+                                            addMsg('Conversation réinitialisée / Reset complete.', false, false);
+                                        });
+                                    });
+                                }
+                                if (cvBtn) {
+                                    cvBtn.addEventListener('click', function () {
+                                        if (!cvFile.files || !cvFile.files[0]) return;
+                                        var fd = new FormData();
+                                        fd.append('csrf_token', csrfEl.value);
+                                        fd.append('cv_upload', cvFile.files[0]);
+                                        fetch('/campus/ai/upload_cv', { method: 'POST', body: fd })
+                                            .then(function (r) { return r.json(); })
+                                            .then(function (d) {
+                                                cvBar.classList.add('d-none');
+                                                addMsg(d.reply || 'CV uploaded.', false, !!d.mutated);
+                                            });
+                                    });
+                                }
+                            })();
+                            //]]>
+                            </script>
                         </t>
                     </main>
                 </div>

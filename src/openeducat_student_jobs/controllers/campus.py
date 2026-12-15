@@ -1,7 +1,9 @@
+import json
 from urllib.parse import quote_plus
 from odoo import http
 from odoo.http import request
 from odoo.addons.website.controllers.main import Website
+from .student_agent import StudentPortalAgentEngine
 
 
 class CampusHubController(Website):
@@ -410,3 +412,39 @@ class CampusHubController(Website):
             'msg': msg,
             'err': err,
         })
+
+    @http.route(['/campus/ai/chat'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_ai_chat(self, message='', **kwargs):
+        student = self._get_current_student()
+        if not student:
+            return request.make_json_response({
+                'ok': False,
+                'reply': 'This AI Assistant is strictly restricted to student accounts.',
+            }, status=403)
+        engine = StudentPortalAgentEngine(request.env, student, request.session)
+        result = engine.handle_message(message)
+        result['ok'] = True
+        result['campus_points'] = student.campus_points
+        return request.make_json_response(result)
+
+    @http.route(['/campus/ai/upload_cv'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_ai_upload_cv(self, cv_upload=None, **kwargs):
+        import base64
+        student = self._get_current_student()
+        if not student:
+            return request.make_json_response({'ok': False, 'reply': 'Student profile required.'}, status=403)
+        if not cv_upload or not getattr(cv_upload, 'filename', None):
+            return request.make_json_response({'ok': False, 'reply': 'Please select a CV file.'}, status=400)
+        student.sudo().write({
+            'cv_file': base64.b64encode(cv_upload.read()),
+            'cv_filename': cv_upload.filename,
+        })
+        engine = StudentPortalAgentEngine(request.env, student, request.session)
+        result = engine.resume_after_cv_upload()
+        result['ok'] = True
+        return request.make_json_response(result)
+
+    @http.route(['/campus/ai/reset'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_ai_reset(self, **kwargs):
+        request.session.pop('enpo_ai_state', None)
+        return request.make_json_response({'ok': True})
