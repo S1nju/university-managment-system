@@ -102,6 +102,28 @@
                     </div>
                 </div>
             </div>
+                    <!-- Virtual Numeric Keypad for Kiosk Inputs -->
+                    <div id="born-vkb" class="d-none position-fixed bottom-0 start-50 translate-middle-x mb-3 p-3 rounded-4 shadow-lg border border-2 border-dark"
+                         style="background: #111827; z-index: 2000; width: 320px;"
+                         onmousedown="event.stopPropagation();" onclick="event.stopPropagation();">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-warning fw-bold small"><i class="fa fa-keyboard-o me-1"/>ID Keypad</span>
+                            <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" id="born-vkb-close">Done</button>
+                        </div>
+                        <div class="row g-2">
+                            <t t-foreach="['1','2','3','4','5','6','7','8','9','C','0','⌫']" t-as="k">
+                                <div class="col-4">
+                                    <button type="button"
+                                            class="btn btn-secondary w-100 fw-bold fs-5 py-2 born-vkb-key"
+                                            t-att-data-key="k"
+                                            onmousedown="event.preventDefault(); event.stopPropagation();"
+                                            onclick="event.stopPropagation();">
+                                        <t t-esc="k"/>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
             <script>
                 (function () {
                     var clockEl = document.getElementById('born-kiosk-clock');
@@ -112,6 +134,48 @@
                         };
                         updateClock();
                         setInterval(updateClock, 15000);
+                    }
+
+                    // Virtual Numeric Keypad
+                    var vkb = document.getElementById('born-vkb');
+                    var activeInput = null;
+                    document.addEventListener('focusin', function (e) {
+                        if (e.target &amp;&amp; e.target.matches('input[name="student_numeric_id"], .born-vkb-input')) {
+                            activeInput = e.target;
+                            if (vkb) vkb.classList.remove('d-none');
+                        }
+                    });
+                    document.addEventListener('click', function (e) {
+                        if (e.target &amp;&amp; e.target.matches('input[name="student_numeric_id"], .born-vkb-input')) {
+                            e.stopPropagation();
+                            activeInput = e.target;
+                            if (vkb) vkb.classList.remove('d-none');
+                        }
+                    });
+                    if (vkb) {
+                        vkb.querySelectorAll('.born-vkb-key').forEach(function (btn) {
+                            btn.addEventListener('click', function (e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (!activeInput) return;
+                                var k = btn.dataset.key;
+                                if (k === 'C') {
+                                    activeInput.value = '';
+                                } else if (k === '⌫') {
+                                    activeInput.value = activeInput.value.slice(0, -1);
+                                } else {
+                                    activeInput.value += k;
+                                }
+                                activeInput.focus();
+                            });
+                        });
+                        var closeBtn = document.getElementById('born-vkb-close');
+                        if (closeBtn) {
+                            closeBtn.addEventListener('click', function (e) {
+                                e.stopPropagation();
+                                vkb.classList.add('d-none');
+                            });
+                        }
                     }
                 })();
             </script>
@@ -450,33 +514,34 @@
                 <t t-foreach="courses" t-as="course">
                     <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden">
                         <div class="card-header fw-bold fs-5 py-3" style="background-color: #FFD53D;" t-esc="course.name"/>
-                        <div class="card-body p-0">
+                        <div class="card-body p-3">
+                            <t t-set="day_map" t-value="calendar_by_course.get(course.id, {})"/>
                             <t t-set="sessions" t-value="sessions_by_course.get(course.id)"/>
-                            <div class="table-responsive" t-if="sessions">
-                                <table class="table table-striped mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th><t t-if="is_fr">Module</t><t t-else="">Subject</t></th>
-                                            <th><t t-if="is_fr">Enseignant</t><t t-else="">Faculty</t></th>
-                                            <th><t t-if="is_fr">Groupe</t><t t-else="">Batch</t></th>
-                                            <th><t t-if="is_fr">Salle</t><t t-else="">Classroom</t></th>
-                                            <th><t t-if="is_fr">Début</t><t t-else="">Start</t></th>
-                                            <th><t t-if="is_fr">Fin</t><t t-else="">End</t></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <t t-foreach="sessions" t-as="session">
-                                            <tr>
-                                                <td t-esc="session.subject_id.name"/>
-                                                <td t-esc="session.faculty_id.name"/>
-                                                <td t-esc="session.batch_id.name"/>
-                                                <td t-esc="session.classroom_id.name or '-'"/>
-                                                <td t-esc="session.start_datetime"/>
-                                                <td t-esc="session.end_datetime"/>
-                                            </tr>
-                                        </t>
-                                    </tbody>
-                                </table>
+                            <div class="row g-3" t-if="sessions">
+                                <t t-foreach="week_days" t-as="wday">
+                                    <div class="col-md-4 col-lg-2">
+                                        <div class="border rounded-3 p-2 h-100 bg-light">
+                                            <div class="fw-bold text-center small text-uppercase pb-2 mb-2 border-bottom text-dark" t-esc="wday"/>
+                                            <t t-set="day_sessions" t-value="day_map.get(wday, [])"/>
+                                            <t t-if="not day_sessions">
+                                                <div class="small text-muted text-center py-2">—</div>
+                                            </t>
+                                            <t t-foreach="day_sessions" t-as="session">
+                                                <div class="p-2 mb-2 rounded-3 bg-white border-start border-4 border-warning shadow-sm">
+                                                    <div class="fw-bold small text-dark">
+                                                        <t t-esc="session.start_datetime.strftime('%H:%M')"/> - <t t-esc="session.end_datetime.strftime('%H:%M')"/>
+                                                    </div>
+                                                    <div class="fw-semibold small" t-esc="session.subject_id.name"/>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                                        <t t-esc="session.faculty_id.name"/>
+                                                        <t t-if="session.classroom_id"> • <t t-esc="session.classroom_id.name"/></t>
+                                                    </div>
+                                                    <div class="badge bg-dark text-warning mt-1" style="font-size: 0.68rem;" t-esc="session.batch_id.name"/>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </t>
                             </div>
                             <div class="p-4 text-muted" t-if="not sessions">
                                 <t t-if="is_fr">Aucune séance programmée pour cette spécialité.</t>
@@ -586,7 +651,7 @@
                 <div class="row g-3 mb-5" t-if="jobs">
                     <t t-foreach="jobs" t-as="job">
                         <div class="col-md-6">
-                            <div class="card born-touch-card h-100 border-0 shadow-sm rounded-4" data-bs-toggle="collapse" t-attf-data-bs-target="#job-extra-#{job.id}">
+                            <div class="card h-100 border-0 shadow-sm rounded-4">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <h5 class="card-title fw-bold mb-0" t-esc="job.name"/>
@@ -610,11 +675,17 @@
                                             <t t-if="is_fr"> Points</t><t t-else=""> Points</t>
                                         </span>
                                     </div>
-                                    <div t-attf-id="job-extra-#{job.id}" class="collapse mt-3 pt-3 border-top" onclick="event.stopPropagation();">
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold"
+                                                data-bs-toggle="collapse" t-attf-data-bs-target="#job-extra-#{job.id}">
+                                            <t t-if="is_fr">Postuler avec ID</t><t t-else="">Apply with ID</t>
+                                        </button>
+                                    </div>
+                                    <div t-attf-id="job-extra-#{job.id}" class="collapse mt-3 pt-3 border-top">
                                         <form t-attf-action="/born/#{department.id}/jobs/apply/#{job.id}" method="post" class="d-flex gap-2 align-items-center">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                             <input type="hidden" name="lang" t-att-value="lang"/>
-                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
+                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill born-vkb-input" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
                                             <button type="submit" class="btn btn-dark text-warning fw-bold rounded-pill px-4 flex-shrink-0">
                                                 <t t-if="is_fr">Postuler</t><t t-else="">Apply</t>
                                             </button>
@@ -638,7 +709,7 @@
                 <div class="row g-3" t-if="volunteer_jobs">
                     <t t-foreach="volunteer_jobs" t-as="vjob">
                         <div class="col-md-6">
-                            <div class="card born-touch-card h-100 border-success border-opacity-50 shadow-sm rounded-4" data-bs-toggle="collapse" t-attf-data-bs-target="#vjob-extra-#{vjob.id}">
+                            <div class="card h-100 border-success border-opacity-50 shadow-sm rounded-4">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <h5 class="card-title fw-bold mb-0" t-esc="vjob.name"/>
@@ -664,11 +735,17 @@
                                             <t t-if="is_fr"> Points</t><t t-else=""> Points</t>
                                         </span>
                                     </div>
-                                    <div t-attf-id="vjob-extra-#{vjob.id}" class="collapse mt-3 pt-3 border-top" onclick="event.stopPropagation();">
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+                                                data-bs-toggle="collapse" t-attf-data-bs-target="#vjob-extra-#{vjob.id}">
+                                            <t t-if="is_fr">Participer avec ID</t><t t-else="">Join with ID</t>
+                                        </button>
+                                    </div>
+                                    <div t-attf-id="vjob-extra-#{vjob.id}" class="collapse mt-3 pt-3 border-top">
                                         <form t-attf-action="/born/#{department.id}/jobs/apply/#{vjob.id}" method="post" class="d-flex gap-2 align-items-center">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                             <input type="hidden" name="lang" t-att-value="lang"/>
-                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
+                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill born-vkb-input" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
                                             <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 flex-shrink-0">
                                                 <t t-if="is_fr">Participer</t><t t-else="">Join</t>
                                             </button>
@@ -715,11 +792,13 @@
                                     <span t-esc="project.vote_count"/>
                                     <t t-if="is_fr"> Votes</t><t t-else=""> Votes</t>
                                 </span>
-                                <div class="d-flex gap-2">
-                                    <form t-attf-action="/born/#{department.id}/vote/#{project.id}" method="post">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <form t-attf-action="/born/#{department.id}/vote/#{project.id}" method="post" class="d-flex gap-1 align-items-center">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="lang" t-att-value="lang"/>
                                         <input type="hidden" name="next_page" t-att-value="next_page or 'projects'"/>
-                                        <button type="submit" class="btn btn-outline-primary rounded-pill px-3 py-2">
+                                        <input type="text" name="student_numeric_id" class="form-control form-control-sm rounded-pill born-vkb-input" style="width: 130px;" required="required" t-att-placeholder="'N° ID' if is_fr else 'Numeric ID'"/>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1">
                                             <t t-if="is_fr">Voter</t><t t-else="">Vote</t>
                                         </button>
                                     </form>
@@ -751,6 +830,11 @@
         <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
         <t t-call="born.born_kiosk_shell">
             <div class="container-fluid px-4 px-lg-5 py-4">
+                <div t-if="vote_status == 'voted'" class="alert alert-success rounded-4 mb-4 fw-semibold">Vote recorded successfully!</div>
+                <div t-if="vote_status == 'already_voted'" class="alert alert-info rounded-4 mb-4 fw-semibold">This student ID has already voted.</div>
+                <div t-if="vote_status == 'not_found'" class="alert alert-danger rounded-4 mb-4 fw-semibold">Student Numeric ID not found.</div>
+                <div t-if="vote_status == 'not_eligible'" class="alert alert-warning rounded-4 mb-4 fw-semibold">Student is not eligible for this election.</div>
+                <div t-if="vote_status == 'missing_id'" class="alert alert-warning rounded-4 mb-4 fw-semibold">Please enter your Student Numeric ID to vote.</div>
                 <h3 class="h4 fw-bold mb-3">
                     <i class="fa fa-bullhorn text-info me-2"/>
                     <t t-if="is_fr">Élections des Délégués</t>
@@ -780,9 +864,11 @@
                                                 </div>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span class="badge bg-secondary" t-esc="cand.vote_count"/>
-                                                    <form t-attf-action="/born/#{department.id}/election/#{election.id}/vote/#{cand.id}" method="post" class="m-0">
+                                                    <form t-attf-action="/born/#{department.id}/election/#{election.id}/vote/#{cand.id}" method="post" class="m-0 d-flex gap-1 align-items-center">
                                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                        <button type="submit" class="btn btn-outline-primary rounded-pill px-3 py-2">
+                                                        <input type="hidden" name="lang" t-att-value="lang"/>
+                                                        <input type="text" name="student_numeric_id" class="form-control form-control-sm rounded-pill born-vkb-input" style="width: 130px;" required="required" t-att-placeholder="'N° ID' if is_fr else 'Numeric ID'"/>
+                                                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1">
                                                             <t t-if="is_fr">Voter</t><t t-else="">Vote</t>
                                                         </button>
                                                     </form>

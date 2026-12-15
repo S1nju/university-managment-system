@@ -88,4 +88,5 @@ class BornProjectVote(models.Model):
         string='Voter',
         default=lambda self: self.env.user,
     )
+    student_id = fields.Many2one('op.student', string='Student')
     voter_name = fields.Char(string='Voter Name')

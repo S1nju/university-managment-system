@@ -276,19 +276,29 @@ class BornController(http.Controller):
             selected_course_id = None
 
         sessions_by_course = {}
+        calendar_by_course = {}
+        week_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
         Session = request.env['op.session'].sudo()
         for course in courses:
             sessions = Session.search([
                 ('course_id', '=', course.id),
                 ('state', '!=', 'cancel'),
-            ], order='start_datetime asc', limit=20)
+            ], order='start_datetime asc', limit=50)
             sessions_by_course[course.id] = sessions
+            day_map = {d: [] for d in week_days}
+            for s in sessions:
+                day_name = s.type or (s.start_datetime.strftime('%A') if s.start_datetime else '')
+                if day_name in day_map:
+                    day_map[day_name].append(s)
+            calendar_by_course[course.id] = day_map
 
         ctx = self._base_context(department, lang)
         ctx.update({
             'all_courses': all_courses,
             'courses': courses,
             'sessions_by_course': sessions_by_course,
+            'calendar_by_course': calendar_by_course,
+            'week_days': week_days,
             'selected_course_id': selected_course_id,
         })
         return request.render('born.born_timetable_template', ctx)
@@ -394,6 +404,7 @@ class BornController(http.Controller):
         ctx.update({
             'elections': elections,
             'projects': projects,
+            'vote_status': kwargs.get('vote_status'),
         })
         return request.render('born.born_elections_template', ctx)
 
@@ -408,6 +419,7 @@ class BornController(http.Controller):
         ], order='vote_count desc, id desc')
         ctx = self._base_context(department, lang)
         ctx['projects'] = projects
+        ctx['vote_status'] = kwargs.get('vote_status')
         return request.render('born.born_projects_template', ctx)
 
     @http.route(
@@ -418,29 +430,39 @@ class BornController(http.Controller):
         website=True,
         csrf=True,
     )
-    def born_vote_project(self, department_id, project_id, voter_name=None, next_page=None, **kwargs):
-        project = request.env['born.project'].sudo().browse(project_id)
-        if project.exists() and project.department_id.id == department_id:
-            user = request.env.user
-            is_public = user._is_public()
-            if not is_public:
-                existing = request.env['born.project.vote'].sudo().search([
-                    ('project_id', '=', project.id),
-                    ('user_id', '=', user.id),
-                ], limit=1)
-                if not existing:
-                    request.env['born.project.vote'].sudo().create({
-                        'project_id': project.id,
-                        'user_id': user.id,
-                        'voter_name': user.name,
-                    })
-            else:
-                request.env['born.project.vote'].sudo().create({
-                    'project_id': project.id,
-                    'voter_name': voter_name or 'Kiosk Visitor',
-                })
+    def born_vote_project(self, department_id, project_id, student_numeric_id=None, voter_name=None, next_page=None, **kwargs):
+        lang = self._get_lang(kwargs) or 'en'
         target = 'elections' if next_page == 'elections' else 'projects'
-        return request.redirect(f'/born/{department_id}/{target}')
+        project = request.env['born.project'].sudo().browse(project_id)
+        numeric_id = (student_numeric_id or '').strip()
+        student = request.env['op.student'].sudo().search([
+            '|',
+            ('student_numeric_id', '=', numeric_id),
+            ('gr_no', '=', numeric_id),
+        ], limit=1) if numeric_id else request.env['op.student'].sudo().search(
+            [('user_id', '=', request.env.user.id)], limit=1)
+
+        if numeric_id and not student:
+            return request.redirect(f'/born/{department_id}/{target}?lang={lang}&vote_status=not_found')
+
+        if project.exists() and project.department_id.id == department_id:
+            Vote = request.env['born.project.vote'].sudo()
+            if student:
+                existing = Vote.search([
+                    ('project_id', '=', project.id),
+                    ('student_id', '=', student.id),
+                ], limit=1)
+                if existing:
+                    return request.redirect(f'/born/{department_id}/{target}?lang={lang}&vote_status=already_voted')
+                Vote.create({
+                    'project_id': project.id,
+                    'student_id': student.id,
+                    'user_id': student.user_id.id if student.user_id else False,
+                    'voter_name': student.name,
+                })
+                return request.redirect(f'/born/{department_id}/{target}?lang={lang}&vote_status=voted')
+            return request.redirect(f'/born/{department_id}/{target}?lang={lang}&vote_status=missing_id')
+        return request.redirect(f'/born/{department_id}/{target}?lang={lang}')
 
     @http.route(
         '/born/<int:department_id>/choose/<int:project_id>',
@@ -460,33 +482,42 @@ class BornController(http.Controller):
     @http.route(
         '/born/<int:department_id>/election/<int:election_id>/vote/<int:candidate_id>',
         type='http',
-        auth='user',
+        auth='public',
         methods=['POST'],
         website=True,
         csrf=True,
     )
-    def born_vote_election(self, department_id, election_id, candidate_id, **kwargs):
+    def born_vote_election(self, department_id, election_id, candidate_id, student_numeric_id=None, **kwargs):
+        lang = self._get_lang(kwargs) or 'en'
         election = request.env['op.student.election'].sudo().browse(election_id)
         candidate = request.env['op.student.election.candidate'].sudo().browse(candidate_id)
-        student = request.env['op.student'].sudo().search(
-            [('user_id', '=', request.env.user.id)], limit=1
-        )
-        if (
-            election.exists()
-            and candidate.exists()
-            and candidate.election_id.id == election.id
-            and election.state == 'active'
-            and student
-            and election.is_student_eligible(student)
-        ):
-            existing = request.env['op.student.election.vote'].sudo().search([
-                ('election_id', '=', election.id),
-                ('voter_id', '=', student.id),
-            ], limit=1)
-            if not existing:
-                request.env['op.student.election.vote'].sudo().create({
-                    'election_id': election.id,
-                    'candidate_id': candidate.id,
-                    'voter_id': student.id,
-                })
-        return request.redirect(f'/born/{department_id}/elections')
+        numeric_id = (student_numeric_id or '').strip()
+        student = request.env['op.student'].sudo().search([
+            '|',
+            ('student_numeric_id', '=', numeric_id),
+            ('gr_no', '=', numeric_id),
+        ], limit=1) if numeric_id else request.env['op.student'].sudo().search(
+            [('user_id', '=', request.env.user.id)], limit=1)
+
+        if not numeric_id and not student:
+            return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=missing_id')
+        if not student:
+            return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=not_found')
+        if not (election.exists() and candidate.exists() and candidate.election_id.id == election.id and election.state == 'active'):
+            return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=invalid')
+        if not election.is_student_eligible(student):
+            return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=not_eligible')
+
+        existing = request.env['op.student.election.vote'].sudo().search([
+            ('election_id', '=', election.id),
+            ('voter_id', '=', student.id),
+        ], limit=1)
+        if existing:
+            return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=already_voted')
+
+        request.env['op.student.election.vote'].sudo().create({
+            'election_id': election.id,
+            'candidate_id': candidate.id,
+            'voter_id': student.id,
+        })
+        return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=voted')
