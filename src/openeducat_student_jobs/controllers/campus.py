@@ -1,9 +1,10 @@
 from urllib.parse import quote_plus
 from odoo import http
 from odoo.http import request
+from odoo.addons.website.controllers.main import Website
 
 
-class CampusHubController(http.Controller):
+class CampusHubController(Website):
 
     def _get_current_student(self):
         if request.env.user._is_public():
@@ -11,7 +12,10 @@ class CampusHubController(http.Controller):
         return request.env['op.student'].sudo().search(
             [('user_id', '=', request.env.uid)], limit=1)
 
-    @http.route(['/campus'], type='http', auth='public', website=True)
+    @http.route(['/', '/campus'], type='http', auth='public', website=True, sitemap=True)
+    def index(self, **kw):
+        return self.campus_landing(**kw)
+
     def campus_landing(self, **kwargs):
         student = self._get_current_student()
         Department = request.env['op.department'].sudo()
