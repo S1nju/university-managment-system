@@ -227,10 +227,11 @@ class CampusHubController(Website):
         })
 
     @http.route(['/campus/company/register'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_company_register(self, name='', industry='', email='', phone='', website_url='', description='', **kwargs):
+    def campus_company_register(self, name='', company_type='private', industry='', email='', phone='', website_url='', description='', **kwargs):
         try:
             request.env['op.partner.company'].sudo().create({
                 'name': name,
+                'company_type': company_type or 'private',
                 'industry': industry,
                 'email': email,
                 'phone': phone,
@@ -244,7 +245,7 @@ class CampusHubController(Website):
             return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 
     @http.route(['/campus/job/post'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_job_post(self, name='', schedule_type='part_time', time_slot='', hours_per_week='10',
+    def campus_job_post(self, name='', project_type='paid', schedule_type='part_time', time_slot='', hours_per_week='10',
                         compensation='', location='', max_candidates='3', points_reward='150',
                         job_photo=None, description='', **kwargs):
         import base64
@@ -258,6 +259,7 @@ class CampusHubController(Website):
             vals = {
                 'name': name,
                 'company_id': company.id,
+                'project_type': project_type or 'paid',
                 'schedule_type': schedule_type,
                 'time_slot': time_slot,
                 'hours_per_week': float(hours_per_week or 10),
@@ -334,6 +336,37 @@ class CampusHubController(Website):
         except Exception as e:
             return request.redirect(f'/campus/profile?err={quote_plus(str(e))}')
 
+    @http.route(['/campus/idea/propose'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_idea_propose(self, name='', idea_type='idea', category='campus', description='', **kwargs):
+        student = self._get_current_student()
+        if not student:
+            return request.redirect('/campus/profile?tab=ideas&err=No+student+profile+linked')
+        try:
+            request.env['op.student.idea'].sudo().create({
+                'name': name,
+                'idea_type': idea_type or 'idea',
+                'category': category or 'campus',
+                'description': description,
+                'student_id': student.id,
+            })
+            return request.redirect('/campus/profile?tab=ideas&msg=Your+proposal+has+been+published+for+voting')
+        except Exception as e:
+            return request.redirect(f'/campus/profile?tab=ideas&err={quote_plus(str(e))}')
+
+    @http.route(['/campus/idea/vote'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_idea_vote(self, idea_id=None, **kwargs):
+        student = self._get_current_student()
+        if not student:
+            return request.redirect('/campus/profile?tab=ideas&err=No+student+profile+linked')
+        try:
+            request.env['op.student.idea.vote'].sudo().create({
+                'idea_id': int(idea_id),
+                'voter_id': student.id,
+            })
+            return request.redirect('/campus/profile?tab=ideas&msg=Vote+recorded')
+        except Exception as e:
+            return request.redirect(f'/campus/profile?tab=ideas&err={quote_plus(str(e))}')
+
     @http.route(['/campus/profile'], type='http', auth='user', website=True)
     def campus_profile(self, tab='overview', msg=None, err=None, **kwargs):
         student = self._get_current_student()
@@ -380,6 +413,12 @@ class CampusHubController(Website):
             redeemed_reward_ids = set(
                 reward_orders.filtered(lambda o: o.state != 'cancelled').mapped('reward_id').ids
             )
+            ideas = request.env['op.student.idea'].sudo().search([])
+            voted_idea_ids = set(
+                request.env['op.student.idea.vote'].sudo().search([
+                    ('voter_id', '=', student.id),
+                ]).mapped('idea_id').ids
+            )
         else:
             matching_jobs = Job.browse()
             job_conflicts = {}
@@ -390,6 +429,8 @@ class CampusHubController(Website):
             exam_results = request.env['op.result.line'].browse()
             reward_orders = request.env['op.campus.reward.order'].browse()
             redeemed_reward_ids = set()
+            ideas = request.env['op.student.idea'].browse()
+            voted_idea_ids = set()
 
         return request.render('openeducat_student_jobs.campus_profile_page', {
             'active_nav': 'profile',
@@ -404,6 +445,8 @@ class CampusHubController(Website):
             'rewards': Reward.search([('active', '=', True)]),
             'reward_orders': reward_orders,
             'redeemed_reward_ids': redeemed_reward_ids,
+            'ideas': ideas,
+            'voted_idea_ids': voted_idea_ids,
             'week_days': week_days,
             'sessions_by_day': sessions_by_day,
             'exam_results': exam_results,

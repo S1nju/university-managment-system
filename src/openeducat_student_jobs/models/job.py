@@ -26,6 +26,14 @@ class OpStudentJob(models.Model):
     name = fields.Char(string='Job Title', required=True, tracking=True)
     company_id = fields.Many2one(
         'op.partner.company', string='Company', required=True, tracking=True)
+    company_type = fields.Selection(
+        related='company_id.company_type', string='Company Type', store=True, readonly=True)
+    project_type = fields.Selection([
+        ('paid', 'Paid'),
+        ('associative', 'Associative'),
+        ('civil', 'Civil'),
+        ('charity', 'Charity'),
+    ], string='Project Type', default='paid', required=True, tracking=True)
     description = fields.Text(string='Job Description & Requirements', required=True)
 
     schedule_type = fields.Selection([

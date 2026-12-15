@@ -21,6 +21,7 @@
         'views/company_view.xml',
         'views/job_view.xml',
         'views/reward_view.xml',
+        'views/idea_view.xml',
         'views/student_view.xml',
         'views/campus_layout.xml',
         'views/campus_landing.xml',

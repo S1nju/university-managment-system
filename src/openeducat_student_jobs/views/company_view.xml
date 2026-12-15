@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <list string="Partner Companies">
                 <field name="name"/>
+                <field name="company_type"/>
                 <field name="industry"/>
                 <field name="email"/>
                 <field name="phone"/>
@@ -43,6 +44,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="company_type"/>
                             <field name="industry"/>
                             <field name="registration_number"/>
                             <field name="email"/>
@@ -86,6 +88,7 @@
         <field name="arch" type="xml">
             <search string="Search Companies">
                 <field name="name"/>
+                <field name="company_type"/>
                 <field name="industry"/>
                 <filter string="Pending Validation" name="pending" domain="[('state', '=', 'draft')]"/>
                 <filter string="Validated" name="validated" domain="[('state', '=', 'validated')]"/>

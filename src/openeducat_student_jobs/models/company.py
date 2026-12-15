@@ -8,6 +8,13 @@ class OpPartnerCompany(models.Model):
     _order = 'create_date desc, id desc'
 
     name = fields.Char(string='Company Name', required=True, tracking=True)
+    company_type = fields.Selection([
+        ('private', 'Private Company / Startup'),
+        ('public', 'Public / State Enterprise'),
+        ('association', 'Association / Club'),
+        ('ngo', 'Charity / NGO'),
+        ('civic', 'Civic / Community Initiative'),
+    ], string='Company Type', default='private', required=True, tracking=True)
     industry = fields.Char(string='Industry / Sector', tracking=True)
     registration_number = fields.Char(string='Registration / Tax ID', tracking=True)
     email = fields.Char(string='Email', required=True, tracking=True)

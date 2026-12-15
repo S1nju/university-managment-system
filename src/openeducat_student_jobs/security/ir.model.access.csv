@@ -19,3 +19,9 @@ access_op_campus_reward_portal,op.campus.reward.portal,model_op_campus_reward,ba
 access_op_campus_reward_order_admin,op.campus.reward.order.admin,model_op_campus_reward_order,openeducat_core.group_op_back_office_admin,1,1,1,1
 access_op_campus_reward_order_user,op.campus.reward.order.user,model_op_campus_reward_order,base.group_user,1,1,1,0
 access_op_campus_reward_order_portal,op.campus.reward.order.portal,model_op_campus_reward_order,base.group_portal,1,1,1,0
+access_op_student_idea_admin,op.student.idea.admin,model_op_student_idea,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_idea_user,op.student.idea.user,model_op_student_idea,base.group_user,1,1,1,0
+access_op_student_idea_portal,op.student.idea.portal,model_op_student_idea,base.group_portal,1,1,1,0
+access_op_student_idea_vote_admin,op.student.idea.vote.admin,model_op_student_idea_vote,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_idea_vote_user,op.student.idea.vote.user,model_op_student_idea_vote,base.group_user,1,0,1,0
+access_op_student_idea_vote_portal,op.student.idea.vote.portal,model_op_student_idea_vote,base.group_portal,1,0,1,0

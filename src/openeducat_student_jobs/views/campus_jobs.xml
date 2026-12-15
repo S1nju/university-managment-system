@@ -80,6 +80,9 @@
                                                 <t t-esc="job.company_id.name"/> • <t t-esc="job.location"/>
                                             </div>
                                             <div class="d-flex flex-wrap gap-1">
+                                                <span class="badge bg-info text-dark">
+                                                    <t t-esc="dict(job._fields['project_type'].selection).get(job.project_type)"/>
+                                                </span>
                                                 <span class="badge bg-primary-subtle text-primary">
                                                     <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
                                                 </span>
@@ -142,6 +145,13 @@
                                         <div class="small text-muted">Assigned Departments</div>
                                         <div class="fw-semibold">
                                             <t t-esc="', '.join(selected_job.department_ids.mapped('code')) or 'All'"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Project &amp; Company Type</div>
+                                        <div class="fw-semibold">
+                                            <t t-esc="dict(selected_job._fields['project_type'].selection).get(selected_job.project_type)"/> •
+                                            <t t-esc="dict(selected_job.company_id._fields['company_type'].selection).get(selected_job.company_id.company_type)"/>
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
