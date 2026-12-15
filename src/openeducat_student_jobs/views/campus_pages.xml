@@ -639,6 +639,51 @@
                                                 <t t-if="job.id in applied_job_ids">
                                                     <span class="badge bg-success">Already Applied</span>
                                                 </t>
+                                                <t t-elif="not student.cv_file">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="text-danger small fw-semibold">
+                                                            <i class="fa fa-exclamation-circle me-1"/>No CV attached
+                                                        </span>
+                                                        <button type="button" class="btn btn-primary btn-sm"
+                                                                data-bs-toggle="modal" t-attf-data-bs-target="#cvWizardJob#{job.id}">
+                                                            Upload CV &amp; Apply
+                                                        </button>
+                                                    </div>
+
+                                                    <!-- CV Upload Wizard Modal -->
+                                                    <div class="modal fade" t-attf-id="cvWizardJob#{job.id}" tabindex="-1" aria-hidden="true">
+                                                        <div class="modal-dialog modal-dialog-centered">
+                                                            <div class="modal-content">
+                                                                <form action="/campus/job/apply" method="post" enctype="multipart/form-data">
+                                                                    <div class="modal-header" style="background: #0D2B52; color: #fff;">
+                                                                        <h5 class="modal-title fw-bold">Upload CV &amp; Apply</h5>
+                                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="alert alert-danger py-2 small">
+                                                                            <strong>Error:</strong> No CV is attached to your profile. Upload your CV below to apply for <strong><t t-esc="job.name"/></strong>.
+                                                                        </div>
+                                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                        <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                                        <input type="hidden" name="next_url" value="/campus/profile?tab=jobs"/>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label fw-semibold small">CV / Resume (PDF, DOC, DOCX)</label>
+                                                                            <input type="file" name="cv_upload" class="form-control" accept=".pdf,.doc,.docx" required="required"/>
+                                                                        </div>
+                                                                        <div class="mb-2">
+                                                                            <label class="form-label fw-semibold small">Availability / Short Note</label>
+                                                                            <input type="text" name="motivation" class="form-control" placeholder="Availability / short note..." required="required"/>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                                        <button type="submit" class="btn btn-primary btn-sm fw-semibold">Upload CV &amp; Apply</button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </t>
                                                 <t t-else="">
                                                     <form action="/campus/job/apply" method="post" class="d-flex gap-2">
                                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

@@ -192,18 +192,62 @@
                                         </div>
                                     </t>
                                     <t t-else="">
-                                        <h6 class="fw-bold mb-2">Easy Apply</h6>
-                                        <form action="/campus/job/apply" method="post">
-                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                            <input type="hidden" name="job_id" t-att-value="selected_job.id"/>
-                                            <div class="mb-2">
-                                                <textarea name="motivation" class="form-control" rows="3"
-                                                          placeholder="Share your availability and why you're a great fit..." required="required"></textarea>
+                                        <t t-if="not student.cv_file">
+                                            <div class="alert alert-warning py-2 px-3 small mb-2">
+                                                <strong>No CV attached:</strong> You must attach a CV before applying.
                                             </div>
-                                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
-                                                Submit Application
+                                            <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold"
+                                                    data-bs-toggle="modal" data-bs-target="#cvUploadWizardModal">
+                                                Apply (Upload CV)
                                             </button>
-                                        </form>
+
+                                            <!-- CV Upload Wizard Modal -->
+                                            <div class="modal fade" id="cvUploadWizardModal" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <form action="/campus/job/apply" method="post" enctype="multipart/form-data">
+                                                            <div class="modal-header" style="background: #0D2B52; color: #fff;">
+                                                                <h5 class="modal-title fw-bold">Upload CV &amp; Apply</h5>
+                                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="alert alert-danger py-2 small">
+                                                                    <strong>Error:</strong> No CV is attached to your profile. Upload your CV below to complete your application.
+                                                                </div>
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="job_id" t-att-value="selected_job.id"/>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label fw-semibold small">CV / Resume (PDF, DOC, DOCX)</label>
+                                                                    <input type="file" name="cv_upload" class="form-control" accept=".pdf,.doc,.docx" required="required"/>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <label class="form-label fw-semibold small">Cover Note / Availability</label>
+                                                                    <textarea name="motivation" class="form-control" rows="3" placeholder="Share your availability..." required="required"></textarea>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-primary btn-sm fw-semibold">Upload CV &amp; Apply</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <h6 class="fw-bold mb-2">Easy Apply</h6>
+                                            <form action="/campus/job/apply" method="post">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="job_id" t-att-value="selected_job.id"/>
+                                                <div class="mb-2">
+                                                    <textarea name="motivation" class="form-control" rows="3"
+                                                              placeholder="Share your availability and why you're a great fit..." required="required"></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                                                    Submit Application
+                                                </button>
+                                            </form>
+                                        </t>
                                     </t>
                                 </t>
                                 <t t-else="">

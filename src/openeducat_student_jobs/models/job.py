@@ -224,6 +224,8 @@ class OpStudentJobApplication(models.Model):
                 if student.cv_file:
                     vals['cv_file'] = student.cv_file
                     vals['cv_filename'] = student.cv_filename or 'cv.pdf'
+                else:
+                    raise ValidationError(_('Please attach your CV / Resume before applying to a job.'))
         return super().create(vals_list)
 
     def action_shortlist(self):

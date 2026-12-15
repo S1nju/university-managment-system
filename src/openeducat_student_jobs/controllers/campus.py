@@ -96,7 +96,8 @@ class CampusHubController(Website):
         })
 
     @http.route(['/campus/job/apply'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_job_apply(self, job_id=None, motivation='', next_url='', **kwargs):
+    def campus_job_apply(self, job_id=None, motivation='', cv_upload=None, next_url='', **kwargs):
+        import base64
         student = self._get_current_student()
         if not student:
             return request.redirect('/campus/jobs?err=No+student+profile+linked+to+your+account')
@@ -104,6 +105,16 @@ class CampusHubController(Website):
             job = request.env['op.student.job'].sudo().browse(int(job_id))
             if not job.exists() or not job.is_job_matching_student(student):
                 return request.redirect('/campus/jobs?err=Job+is+not+available+for+your+department/specialty')
+            if cv_upload and getattr(cv_upload, 'filename', None):
+                student.sudo().write({
+                    'cv_file': base64.b64encode(cv_upload.read()),
+                    'cv_filename': cv_upload.filename,
+                })
+            if not student.cv_file:
+                err_msg = quote_plus('Error: No CV attached. Please upload your CV to apply.')
+                if next_url:
+                    return request.redirect(f'{next_url}&err={err_msg}')
+                return request.redirect(f'/campus/jobs/{job.id}?err={err_msg}')
             request.env['op.student.job.application'].sudo().create({
                 'job_id': job.id,
                 'student_id': student.id,
@@ -113,7 +124,10 @@ class CampusHubController(Website):
                 return request.redirect(f'{next_url}&msg=Application+submitted+successfully')
             return request.redirect(f'/campus/jobs/{job.id}?msg=Application+submitted+successfully')
         except Exception as e:
-            return request.redirect(f'/campus/jobs?err={quote_plus(str(e))}')
+            err_msg = quote_plus(str(e))
+            if next_url:
+                return request.redirect(f'{next_url}&err={err_msg}')
+            return request.redirect(f'/campus/jobs?err={err_msg}')
 
     @http.route(['/campus/elections'], type='http', auth='public', website=True)
     def campus_elections(self, msg=None, err=None, **kwargs):
