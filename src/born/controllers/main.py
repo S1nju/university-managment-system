@@ -25,6 +25,17 @@ class BornController(http.Controller):
             'lang': lang or 'en',
         }
 
+    def _find_student_by_numeric_id(self, numeric_id):
+        num = (numeric_id or '').strip()
+        if num:
+            return request.env['op.student'].sudo().search([
+                '|',
+                ('student_numeric_id', '=', num),
+                ('gr_no', '=', num),
+            ], limit=1)
+        return request.env['op.student'].sudo().search(
+            [('user_id', '=', request.env.user.id)], limit=1)
+
     @http.route('/born/api/departments', type='http', auth='public', website=True)
     def born_api_departments(self, **kwargs):
         departments = request.env['op.department'].sudo().search([], order='name asc')
@@ -521,3 +532,72 @@ class BornController(http.Controller):
             'voter_id': student.id,
         })
         return request.redirect(f'/born/{department_id}/elections?lang={lang}&vote_status=voted')
+
+    @http.route('/born/<int:department_id>/ideas', type='http', auth='public', website=True)
+    def born_ideas(self, department_id, **kwargs):
+        department = self._get_department(department_id)
+        if not department:
+            return request.not_found()
+        lang = self._get_lang(kwargs) or 'en'
+        ideas = request.env['op.student.idea'].sudo().search([], order='vote_count desc, id desc')
+        ctx = self._base_context(department, lang)
+        ctx.update({
+            'ideas': ideas,
+            'idea_status': kwargs.get('idea_status'),
+        })
+        return request.render('born.born_ideas_template', ctx)
+
+    @http.route(
+        '/born/<int:department_id>/ideas/propose',
+        type='http',
+        auth='public',
+        methods=['POST'],
+        website=True,
+        csrf=True,
+    )
+    def born_propose_idea(self, department_id, student_numeric_id=None, name=None, idea_type='idea', category='campus', description=None, **kwargs):
+        lang = self._get_lang(kwargs) or 'en'
+        numeric_id = (student_numeric_id or '').strip()
+        student = self._find_student_by_numeric_id(numeric_id)
+        if not numeric_id and not student:
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=missing_id')
+        if not student:
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=not_found')
+        title = (name or '').strip()
+        details = (description or '').strip()
+        if not title or not details:
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=missing_fields')
+        request.env['op.student.idea'].sudo().create({
+            'name': title,
+            'idea_type': idea_type if idea_type in ('idea', 'feedback') else 'idea',
+            'category': category if category in ('campus', 'academic', 'jobs', 'facilities', 'other') else 'campus',
+            'description': details,
+            'student_id': student.id,
+            'department_id': department_id,
+        })
+        return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=proposed')
+
+    @http.route(
+        '/born/<int:department_id>/ideas/<int:idea_id>/vote',
+        type='http',
+        auth='public',
+        methods=['POST'],
+        website=True,
+        csrf=True,
+    )
+    def born_vote_idea(self, department_id, idea_id, student_numeric_id=None, **kwargs):
+        lang = self._get_lang(kwargs) or 'en'
+        numeric_id = (student_numeric_id or '').strip()
+        student = self._find_student_by_numeric_id(numeric_id)
+        if not numeric_id and not student:
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=missing_id')
+        if not student:
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=not_found')
+        idea = request.env['op.student.idea'].sudo().browse(idea_id)
+        if not idea.exists():
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}')
+        Vote = request.env['op.student.idea.vote'].sudo()
+        if Vote.search([('idea_id', '=', idea.id), ('voter_id', '=', student.id)], limit=1):
+            return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=already_voted')
+        Vote.create({'idea_id': idea.id, 'voter_id': student.id})
+        return request.redirect(f'/born/{department_id}/ideas?lang={lang}&idea_status=voted')

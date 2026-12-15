@@ -395,6 +395,15 @@
                                     <t t-else="">VOTE</t>
                                 </span>
                             </a>
+                            <a t-attf-href="/born/#{department.id}/ideas?lang=#{lang}" class="born-touch-card text-decoration-none text-dark d-flex flex-column align-items-center p-2 rounded-3">
+                                <span class="rounded-circle border border-2 border-dark d-flex align-items-center justify-content-center shadow-sm mb-1" style="width: 62px; height: 62px; background-color: #8CD3C5;">
+                                    <i class="fa fa-commenting-o fa-lg text-dark"/>
+                                </span>
+                                <span class="fw-bold small">
+                                    <t t-if="is_fr">IDÉES</t>
+                                    <t t-else="">IDEAS</t>
+                                </span>
+                            </a>
                         </div>
                     </div>
 
@@ -1108,6 +1117,175 @@
                     }
                 })();
             </script>
+        </t>
+    </template>
+
+    <!-- Born Ideas & Feedback Page -->
+    <template id="born_ideas_template" name="Born Ideas &amp; Feedback Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'IDÉES &amp; AVIS ÉTUDIANTS' if is_fr else 'STUDENT IDEAS &amp; FEEDBACK'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="language_url" t-value="'/born/%s/language' % department.id"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="p-4 w-100" style="align-self: stretch;">
+                <t t-if="idea_status == 'proposed'">
+                    <div class="alert alert-success fw-semibold mb-4">
+                        <i class="fa fa-check-circle me-2"/>
+                        <t t-if="is_fr">Votre idée / avis a été publié avec succès !</t>
+                        <t t-else="">Your idea / feedback has been published successfully!</t>
+                    </div>
+                </t>
+                <t t-elif="idea_status == 'voted'">
+                    <div class="alert alert-success fw-semibold mb-4">
+                        <i class="fa fa-check-circle me-2"/>
+                        <t t-if="is_fr">Vote enregistré avec succès !</t>
+                        <t t-else="">Your vote has been recorded!</t>
+                    </div>
+                </t>
+                <t t-elif="idea_status == 'already_voted'">
+                    <div class="alert alert-warning fw-semibold mb-4">
+                        <i class="fa fa-info-circle me-2"/>
+                        <t t-if="is_fr">Vous avez déjà voté pour cette idée.</t>
+                        <t t-else="">You have already voted for this idea.</t>
+                    </div>
+                </t>
+                <t t-elif="idea_status == 'not_found'">
+                    <div class="alert alert-danger fw-semibold mb-4">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        <t t-if="is_fr">Numéro d'identification étudiant introuvable.</t>
+                        <t t-else="">Student Numeric ID not found.</t>
+                    </div>
+                </t>
+                <t t-elif="idea_status == 'missing_id'">
+                    <div class="alert alert-warning fw-semibold mb-4">
+                        <i class="fa fa-id-card me-2"/>
+                        <t t-if="is_fr">Veuillez saisir votre numéro d'identification étudiant.</t>
+                        <t t-else="">Please enter your Student Numeric ID.</t>
+                    </div>
+                </t>
+                <t t-elif="idea_status == 'missing_fields'">
+                    <div class="alert alert-warning fw-semibold mb-4">
+                        <i class="fa fa-exclamation-circle me-2"/>
+                        <t t-if="is_fr">Veuillez remplir le titre et les détails de votre idée.</t>
+                        <t t-else="">Please fill in both the title and details of your idea.</t>
+                    </div>
+                </t>
+
+                <div class="row g-4">
+                    <!-- Propose an Idea Form -->
+                    <div class="col-5">
+                        <div class="card border-2 rounded-4 shadow-sm" style="border-color: #E5A910;">
+                            <div class="card-header fw-bold fs-5 text-dark py-3" style="background-color: #FFD53D;">
+                                <i class="fa fa-lightbulb-o me-2"/>
+                                <t t-if="is_fr">Proposer une Idée ou un Avis</t>
+                                <t t-else="">Propose an Idea or Feedback</t>
+                            </div>
+                            <div class="card-body p-4">
+                                <form t-attf-action="/born/#{department.id}/ideas/propose" method="post" class="d-flex flex-column gap-3">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="lang" t-att-value="lang"/>
+                                    <div>
+                                        <label class="form-label fw-bold small mb-1">
+                                            <t t-if="is_fr">Numéro ID Étudiant</t>
+                                            <t t-else="">Student Numeric ID</t>
+                                        </label>
+                                        <input type="text" name="student_numeric_id" class="form-control form-control-lg" placeholder="e.g. 20260001" required="required"/>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold small mb-1">
+                                            <t t-if="is_fr">Titre</t>
+                                            <t t-else="">Title</t>
+                                        </label>
+                                        <input type="text" name="name" class="form-control form-control-lg" placeholder="Idea or feedback title..." required="required"/>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label fw-bold small mb-1">Type</label>
+                                            <select name="idea_type" class="form-select">
+                                                <option value="idea">Idea / Proposal</option>
+                                                <option value="feedback">Campus Feedback</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label fw-bold small mb-1">
+                                                <t t-if="is_fr">Catégorie</t>
+                                                <t t-else="">Category</t>
+                                            </label>
+                                            <select name="category" class="form-select">
+                                                <option value="campus">Campus Life</option>
+                                                <option value="academic">Academics &amp; Labs</option>
+                                                <option value="jobs">Jobs &amp; Internships</option>
+                                                <option value="facilities">Facilities</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold small mb-1">
+                                            <t t-if="is_fr">Détails</t>
+                                            <t t-else="">Details</t>
+                                        </label>
+                                        <textarea name="description" class="form-control" rows="4" placeholder="Describe your idea or feedback..." required="required"/>
+                                    </div>
+                                    <button type="submit" class="btn btn-dark text-warning fw-bold fs-5 py-2 rounded-3 born-touch-card">
+                                        <i class="fa fa-paper-plane me-2"/>
+                                        <t t-if="is_fr">Publier l'Idée</t>
+                                        <t t-else="">Publish Idea</t>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Existing Ideas & Upvote -->
+                    <div class="col-7">
+                        <h4 class="fw-bold mb-3">
+                            <i class="fa fa-comments me-2 text-warning"/>
+                            <t t-if="is_fr">Idées &amp; Avis de la Communauté</t>
+                            <t t-else="">Campus Ideas &amp; Feedback</t>
+                        </h4>
+                        <div class="d-flex flex-column gap-3">
+                            <t t-foreach="ideas" t-as="idea">
+                                <div class="card border-2 rounded-4 shadow-sm">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-3 p-4">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                <span class="badge bg-info text-dark" t-esc="dict(idea._fields['idea_type'].selection).get(idea.idea_type)"/>
+                                                <span class="badge bg-light text-dark border" t-esc="dict(idea._fields['category'].selection).get(idea.category)"/>
+                                                <span class="badge bg-dark text-warning" t-esc="dict(idea._fields['state'].selection).get(idea.state)"/>
+                                            </div>
+                                            <h5 class="fw-bold mb-1" t-esc="idea.name"/>
+                                            <div class="small text-muted mb-2">
+                                                <t t-if="is_fr">Proposé par</t><t t-else="">Proposed by</t>
+                                                <strong t-esc="idea.student_id.name"/>
+                                            </div>
+                                            <p class="mb-0 text-secondary" t-esc="idea.description"/>
+                                        </div>
+                                        <div class="text-end flex-shrink-0" style="min-width: 170px;">
+                                            <div class="fw-bold fs-3 text-dark lh-1" t-esc="idea.vote_count"/>
+                                            <div class="small text-muted mb-2">votes</div>
+                                            <form t-attf-action="/born/#{department.id}/ideas/#{idea.id}/vote" method="post" class="d-flex flex-column gap-1">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="lang" t-att-value="lang"/>
+                                                <input type="text" name="student_numeric_id" class="form-control form-control-sm" placeholder="Student ID" required="required"/>
+                                                <button type="submit" class="btn btn-dark text-warning btn-sm fw-bold born-touch-card">
+                                                    <i class="fa fa-thumbs-up me-1"/>Upvote +1
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-if="not ideas">
+                                <div class="alert alert-light border text-muted">
+                                    <t t-if="is_fr">Aucune idée proposée pour le moment. Soyez le premier !</t>
+                                    <t t-else="">No ideas proposed yet. Be the first to share one!</t>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>
