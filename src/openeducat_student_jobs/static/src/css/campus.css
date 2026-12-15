@@ -1,12 +1,17 @@
-/* ENPO Oran Design System — Navy (#0D2B52) & Gold/Yellow (#F4B400) */
+/* ENPO Oran Design System — Primary: Yellow (#F4B400) | Secondary: Blue (#0D2B52) */
 
 :root {
-    --enpo-navy: #0D2B52;
-    --enpo-navy-light: #164078;
     --enpo-yellow: #F4B400;
+    --enpo-yellow-dark: #D99B00;
+    --enpo-blue: #0D2B52;
+    --enpo-blue-light: #164078;
     --enpo-cream: #F8FAFC;
-    --enpo-ink: #0F172A;
+    --enpo-ink: #0D2B52;
     --enpo-border: #E2E8F0;
+    --bs-primary: #F4B400;
+    --bs-secondary: #0D2B52;
+    --bs-link-color: #0D2B52;
+    --bs-link-hover-color: #D99B00;
 }
 
 .enpo-canvas {
@@ -16,10 +21,43 @@
     min-height: 85vh;
 }
 
-/* Override & Restyle Existing Odoo Website Navbar */
+.enpo-canvas a:not(.btn):not(.nav-link):not(.enpo-job-item):not(.dropdown-item) {
+    color: var(--enpo-blue);
+}
+
+.enpo-canvas a:not(.btn):not(.nav-link):not(.enpo-job-item):not(.dropdown-item):hover {
+    color: var(--enpo-yellow-dark);
+}
+
+/* Standard Button Overrides (Yellow Primary, Blue Secondary) */
+.enpo-canvas .btn-primary {
+    background-color: var(--enpo-yellow) !important;
+    border-color: var(--enpo-yellow) !important;
+    color: var(--enpo-blue) !important;
+    font-weight: 700;
+}
+
+.enpo-canvas .btn-secondary {
+    background-color: var(--enpo-blue) !important;
+    border-color: var(--enpo-blue) !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.enpo-canvas .btn-outline-secondary {
+    border-color: var(--enpo-blue) !important;
+    color: var(--enpo-blue) !important;
+}
+
+.enpo-canvas .btn-outline-secondary:hover {
+    background-color: var(--enpo-blue) !important;
+    color: #FFFFFF !important;
+}
+
+/* Override & Restyle Existing Odoo Website Navbar (ENPO Yellow + Blue) */
 #wrapwrap > header .navbar {
-    background-color: var(--enpo-navy) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--enpo-yellow) !important;
+    border-bottom: 1px solid rgba(13, 43, 82, 0.12);
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
 }
@@ -27,50 +65,53 @@
 #wrapwrap > header .navbar .nav-link,
 #wrapwrap > header .navbar .navbar-brand,
 #wrapwrap > header .navbar .dropdown-toggle {
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: var(--enpo-blue) !important;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.04em;
 }
 
 #wrapwrap > header .navbar .nav-link:hover,
 #wrapwrap > header .navbar .nav-link.active {
-    color: var(--enpo-yellow) !important;
+    color: #FFFFFF !important;
+    background-color: var(--enpo-blue);
+    border-radius: 999px;
 }
 
 #wrapwrap > header .navbar #top_menu {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(13, 43, 82, 0.18);
     border-radius: 999px;
     padding: 0.2rem 0.75rem;
 }
 
 #wrapwrap > header .navbar .btn-primary,
 #wrapwrap > header .navbar a.btn {
-    background-color: #FFFFFF !important;
-    color: var(--enpo-navy) !important;
+    background-color: var(--enpo-blue) !important;
+    color: #FFFFFF !important;
     border: none !important;
     border-radius: 999px !important;
     font-weight: 700 !important;
 }
 
-/* Reference Hero Section (Navy Upper + Offset Photo Lower) */
+/* Reference Hero Section (Yellow Primary Upper + Offset Photo Lower) */
 .enpo-hero-band {
-    background-color: var(--enpo-navy);
-    color: #FFFFFF;
+    background-color: var(--enpo-yellow);
+    color: var(--enpo-blue);
     padding-top: 4rem;
     padding-bottom: 5rem;
 }
 
 .enpo-display-title {
     font-size: clamp(2.2rem, 4.2vw, 3.6rem);
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
+    color: var(--enpo-blue);
 }
 
 .enpo-hero-photo-split {
-    background: linear-gradient(to bottom, var(--enpo-navy) 0%, var(--enpo-navy) 45%, #FFFFFF 45%, #FFFFFF 100%);
+    background: linear-gradient(to bottom, var(--enpo-yellow) 0%, var(--enpo-yellow) 45%, #FFFFFF 45%, #FFFFFF 100%);
     position: relative;
 }
 
@@ -90,8 +131,8 @@
     width: 82px;
     height: 82px;
     border-radius: 50%;
-    background: #FFFFFF;
-    color: var(--enpo-navy);
+    background: var(--enpo-blue);
+    color: var(--enpo-yellow);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -99,7 +140,7 @@
     font-size: 0.7rem;
     text-align: center;
     line-height: 1.15;
-    border: 3px solid var(--enpo-yellow);
+    border: 3px solid #FFFFFF;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
     position: absolute;
     top: -41px;
@@ -107,7 +148,7 @@
     z-index: 5;
 }
 
-/* Standard Static Cards (No Hover Scale/Lift) */
+/* Standard Static Cards */
 .enpo-glass-card {
     background: #FFFFFF;
     border: 1px solid var(--enpo-border);
@@ -131,11 +172,11 @@
     font-size: 2.5rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    color: var(--enpo-navy);
+    color: var(--enpo-blue);
     line-height: 1;
 }
 
-/* LinkedIn-style Job List Item (No Hover Scale) */
+/* LinkedIn-style Job List Item */
 .enpo-job-item {
     background: #FFFFFF;
     border: 1px solid var(--enpo-border);
@@ -148,11 +189,11 @@
 }
 
 .enpo-job-item:hover {
-    border-color: var(--enpo-navy);
+    border-color: var(--enpo-blue);
 }
 
 .enpo-job-item.active {
-    border-color: var(--enpo-navy);
+    border-color: var(--enpo-blue);
     border-left: 4px solid var(--enpo-yellow);
     background: #F1F5F9;
 }
@@ -161,7 +202,7 @@
     width: 48px;
     height: 48px;
     border-radius: 10px;
-    background: var(--enpo-navy);
+    background: var(--enpo-blue);
     color: var(--enpo-yellow);
     display: flex;
     align-items: center;
@@ -181,7 +222,7 @@
 .enpo-sidebar-full {
     width: 280px;
     flex-shrink: 0;
-    background: var(--enpo-navy);
+    background: var(--enpo-blue);
     color: #FFFFFF;
     padding: 1.5rem 1.25rem;
     display: flex;
@@ -209,7 +250,7 @@
 }
 
 .enpo-sidebar-full .nav-link {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 600;
     font-size: 0.92rem;
     padding: 0.7rem 1rem;
@@ -220,13 +261,13 @@
 }
 
 .enpo-sidebar-full .nav-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
 }
 
 .enpo-sidebar-full .nav-link.active {
     background: var(--enpo-yellow);
-    color: var(--enpo-navy);
+    color: var(--enpo-blue);
     font-weight: 700;
 }
 
@@ -240,8 +281,32 @@
 
 .enpo-calendar-event {
     background: #EFF6FF;
-    border-left: 4px solid var(--enpo-navy);
+    border-left: 4px solid var(--enpo-blue);
     border-radius: 6px;
     padding: 0.6rem 0.75rem;
     margin-bottom: 0.6rem;
+}
+
+/* Legacy button aliases mapped cleanly to ENPO Yellow Primary / Blue Secondary */
+.btn-eduzin-lime {
+    background-color: var(--enpo-yellow);
+    color: var(--enpo-blue);
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-eduzin-dark {
+    background-color: var(--enpo-blue);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    text-decoration: none;
 }

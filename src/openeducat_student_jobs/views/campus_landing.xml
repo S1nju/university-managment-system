@@ -12,16 +12,16 @@
                             </h1>
                         </div>
                         <div class="col-lg-5 offset-lg-1">
-                            <p class="text-white-50 mb-4">
+                            <p class="mb-4 fw-medium" style="color: #0D2B52;">
                                 École Nationale Polytechnique d'Oran — Maurice Audin. Graduates and students hold positions aligned with their engineering degree and career objective.
                             </p>
                             <t t-if="student">
-                                <a href="/campus/profile" class="btn btn-warning rounded-pill fw-bold px-4 py-2 text-dark">
+                                <a href="/campus/profile" class="btn btn-secondary rounded-pill fw-bold px-4 py-2">
                                     &#8594; STUDENT PORTAL
                                 </a>
                             </t>
                             <t t-else="">
-                                <a href="/web/login?redirect=/campus/profile" class="btn btn-warning rounded-pill fw-bold px-4 py-2 text-dark">
+                                <a href="/web/login?redirect=/campus/profile" class="btn btn-secondary rounded-pill fw-bold px-4 py-2">
                                     &#8594; APPLY / SIGN IN
                                 </a>
                             </t>
@@ -110,7 +110,7 @@
                         <div class="text-uppercase fw-bold small text-muted" style="letter-spacing: 0.08em;">Academics</div>
                         <h2 class="h3 fw-bold mb-0">ENPO Departments &amp; Specialties</h2>
                     </div>
-                    <a href="/campus/jobs" class="btn btn-outline-primary btn-sm">All Department Jobs &#8594;</a>
+                    <a href="/campus/jobs" class="btn btn-outline-secondary btn-sm">All Department Jobs &#8594;</a>
                 </div>
                 <div class="row g-4">
                     <t t-foreach="departments" t-as="dept">

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
+        <!-- Set Website Logo & Name to ENPO Oran -->
+        <record id="website.default_website" model="website">
+            <field name="name">ENPO Oran</field>
+            <field name="logo" type="base64" file="openeducat_student_jobs/static/src/img/enpo_logo.png"/>
+        </record>
+
         <!-- ENPO Oran Departments -->
         <record id="enpo_dept_cs" model="op.department">
             <field name="name">Génie Informatique &amp; Mathématiques Appliquées</field>
