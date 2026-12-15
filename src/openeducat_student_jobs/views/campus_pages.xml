@@ -610,37 +610,46 @@
                             <div class="d-flex flex-column gap-3">
                                 <t t-foreach="matching_jobs" t-as="job">
                                     <div class="enpo-glass-card p-4">
-                                        <div class="d-flex justify-content-between align-items-start mb-2">
-                                            <div>
-                                                <h5 class="fw-bold mb-0"><t t-esc="job.name"/></h5>
-                                                <div class="small text-muted"><t t-esc="job.company_id.name"/> • <t t-esc="job.time_slot or job.schedule_type"/> • <t t-esc="job.compensation or ''"/></div>
-                                            </div>
-                                            <div class="d-flex gap-2">
-                                                <span class="badge" style="background: #F4B400; color: #0D2B52;">+<t t-esc="job.points_reward"/> pts</span>
-                                                <span class="badge" style="background: #0D2B52; color: #fff;">
-                                                    <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
-                                                </span>
+                                        <div class="d-flex flex-column flex-md-row gap-3 align-items-start">
+                                            <t t-if="job.image_1920">
+                                                <img t-att-src="image_data_uri(job.image_1920)" t-att-alt="job.name"
+                                                     class="rounded-3 object-fit-cover flex-shrink-0"
+                                                     style="width: 140px; height: 100px;"/>
+                                            </t>
+                                            <div class="flex-grow-1 w-100">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div>
+                                                        <h5 class="fw-bold mb-0"><t t-esc="job.name"/></h5>
+                                                        <div class="small text-muted"><t t-esc="job.company_id.name"/> • <t t-esc="job.time_slot or job.schedule_type"/> • <t t-esc="job.compensation or ''"/></div>
+                                                    </div>
+                                                    <div class="d-flex gap-2">
+                                                        <span class="badge" style="background: #F4B400; color: #0D2B52;">+<t t-esc="job.points_reward"/> pts</span>
+                                                        <span class="badge" style="background: #0D2B52; color: #fff;">
+                                                            <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <t t-if="job_conflicts.get(job.id)">
+                                                    <div class="alert alert-danger py-2 px-3 small mb-2">
+                                                        <strong>&#9888; Timetable Conflict:</strong> Overlaps with your classes:
+                                                        <t t-esc="', '.join(job_conflicts.get(job.id))"/>
+                                                    </div>
+                                                </t>
+                                                <p class="small mb-3"><t t-esc="job.description"/></p>
+                                                <t t-if="job.id in applied_job_ids">
+                                                    <span class="badge bg-success">Already Applied</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <form action="/campus/job/apply" method="post" class="d-flex gap-2">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                        <input type="hidden" name="next_url" value="/campus/profile?tab=jobs"/>
+                                                        <input type="text" name="motivation" class="form-control form-control-sm" placeholder="Availability / short note..." required="required"/>
+                                                        <button type="submit" class="btn-eduzin-lime btn-sm text-nowrap">Apply</button>
+                                                    </form>
+                                                </t>
                                             </div>
                                         </div>
-                                        <t t-if="job_conflicts.get(job.id)">
-                                            <div class="alert alert-danger py-2 px-3 small mb-2">
-                                                <strong>&#9888; Timetable Conflict:</strong> Overlaps with your classes:
-                                                <t t-esc="', '.join(job_conflicts.get(job.id))"/>
-                                            </div>
-                                        </t>
-                                        <p class="small mb-3"><t t-esc="job.description"/></p>
-                                        <t t-if="job.id in applied_job_ids">
-                                            <span class="badge bg-success">Already Applied</span>
-                                        </t>
-                                        <t t-else="">
-                                            <form action="/campus/job/apply" method="post" class="d-flex gap-2">
-                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                <input type="hidden" name="job_id" t-att-value="job.id"/>
-                                                <input type="hidden" name="next_url" value="/campus/profile?tab=jobs"/>
-                                                <input type="text" name="motivation" class="form-control form-control-sm" placeholder="Availability / short note..." required="required"/>
-                                                <button type="submit" class="btn-eduzin-lime btn-sm text-nowrap">Apply</button>
-                                            </form>
-                                        </t>
                                     </div>
                                 </t>
                             </div>
