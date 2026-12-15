@@ -1,4 +1,4 @@
-/* ENPO Oran Design System — Primary: Yellow (#F4B400) | Secondary: Blue (#0D2B52) */
+/* ENPO Oran Design System — Native Blue (#0D2B52) Primary & Secondary */
 
 :root {
     --enpo-yellow: #F4B400;
@@ -8,10 +8,10 @@
     --enpo-cream: #F8FAFC;
     --enpo-ink: #0D2B52;
     --enpo-border: #E2E8F0;
-    --bs-primary: #F4B400;
-    --bs-secondary: #0D2B52;
+    --bs-primary: #0D2B52;
+    --bs-secondary: #164078;
     --bs-link-color: #0D2B52;
-    --bs-link-hover-color: #D99B00;
+    --bs-link-hover-color: #164078;
 }
 
 .enpo-canvas {
@@ -26,20 +26,20 @@
 }
 
 .enpo-canvas a:not(.btn):not(.nav-link):not(.enpo-job-item):not(.dropdown-item):hover {
-    color: var(--enpo-yellow-dark);
+    color: var(--enpo-blue-light);
 }
 
-/* Standard Button Overrides (Yellow Primary, Blue Secondary) */
+/* Standard Button Overrides (Native ENPO Blue Primary & Secondary) */
 .enpo-canvas .btn-primary {
-    background-color: var(--enpo-yellow) !important;
-    border-color: var(--enpo-yellow) !important;
-    color: var(--enpo-blue) !important;
-    font-weight: 700;
+    background-color: var(--enpo-blue) !important;
+    border-color: var(--enpo-blue) !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
 }
 
 .enpo-canvas .btn-secondary {
-    background-color: var(--enpo-blue) !important;
-    border-color: var(--enpo-blue) !important;
+    background-color: var(--enpo-blue-light) !important;
+    border-color: var(--enpo-blue-light) !important;
     color: #FFFFFF !important;
     font-weight: 600;
 }
@@ -54,10 +54,10 @@
     color: #FFFFFF !important;
 }
 
-/* Override & Restyle Existing Odoo Website Navbar (ENPO Yellow + Blue) */
+/* Override & Restyle Existing Odoo Website Navbar (Native ENPO Blue) */
 #wrapwrap > header .navbar {
-    background-color: var(--enpo-yellow) !important;
-    border-bottom: 1px solid rgba(13, 43, 82, 0.12);
+    background-color: var(--enpo-blue) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
 }
@@ -65,41 +65,57 @@
 #wrapwrap > header .navbar .nav-link,
 #wrapwrap > header .navbar .navbar-brand,
 #wrapwrap > header .navbar .dropdown-toggle {
-    color: var(--enpo-blue) !important;
+    color: rgba(255, 255, 255, 0.92) !important;
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.04em;
 }
 
 #wrapwrap > header .navbar .nav-link:hover,
 #wrapwrap > header .navbar .nav-link.active {
-    color: #FFFFFF !important;
-    background-color: var(--enpo-blue);
-    border-radius: 999px;
+    color: var(--enpo-yellow) !important;
 }
 
 #wrapwrap > header .navbar #top_menu {
-    background: rgba(255, 255, 255, 0.45);
-    border: 1px solid rgba(13, 43, 82, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     padding: 0.2rem 0.75rem;
 }
 
 #wrapwrap > header .navbar .btn-primary,
 #wrapwrap > header .navbar a.btn {
-    background-color: var(--enpo-blue) !important;
-    color: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: var(--enpo-blue) !important;
     border: none !important;
     border-radius: 999px !important;
     font-weight: 700 !important;
 }
 
-/* Reference Hero Section (Yellow Primary Upper + Offset Photo Lower) */
+/* Reference Hero Section (Native ENPO Blue + Faint Background Image) */
 .enpo-hero-band {
-    background-color: var(--enpo-yellow);
-    color: var(--enpo-blue);
+    background-color: var(--enpo-blue);
+    color: #FFFFFF;
     padding-top: 4rem;
     padding-bottom: 5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.enpo-hero-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('/openeducat_student_jobs/static/src/img/enpo_cs.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.enpo-hero-band > .container {
+    position: relative;
+    z-index: 2;
 }
 
 .enpo-display-title {
@@ -107,11 +123,11 @@
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
-    color: var(--enpo-blue);
+    color: #FFFFFF;
 }
 
 .enpo-hero-photo-split {
-    background: linear-gradient(to bottom, var(--enpo-yellow) 0%, var(--enpo-yellow) 45%, #FFFFFF 45%, #FFFFFF 100%);
+    background: linear-gradient(to bottom, var(--enpo-blue) 0%, var(--enpo-blue) 45%, #FFFFFF 45%, #FFFFFF 100%);
     position: relative;
 }
 

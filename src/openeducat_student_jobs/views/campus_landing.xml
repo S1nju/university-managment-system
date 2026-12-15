@@ -12,16 +12,16 @@
                             </h1>
                         </div>
                         <div class="col-lg-5 offset-lg-1">
-                            <p class="mb-4 fw-medium" style="color: #0D2B52;">
+                            <p class="text-white-50 mb-4">
                                 École Nationale Polytechnique d'Oran — Maurice Audin. Graduates and students hold positions aligned with their engineering degree and career objective.
                             </p>
                             <t t-if="student">
-                                <a href="/campus/profile" class="btn btn-secondary rounded-pill fw-bold px-4 py-2">
+                                <a href="/campus/profile" class="btn btn-warning rounded-pill fw-bold px-4 py-2 text-dark">
                                     &#8594; STUDENT PORTAL
                                 </a>
                             </t>
                             <t t-else="">
-                                <a href="/web/login?redirect=/campus/profile" class="btn btn-secondary rounded-pill fw-bold px-4 py-2">
+                                <a href="/web/login?redirect=/campus/profile" class="btn btn-warning rounded-pill fw-bold px-4 py-2 text-dark">
                                     &#8594; APPLY / SIGN IN
                                 </a>
                             </t>
