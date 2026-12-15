@@ -22,9 +22,9 @@ services:
       - "8069:8069/tcp"
     volumes:
       - web-data:/var/lib/odoo
-      - ./config:/etc/odoo
-      - ./src:/mnt/extra-addons
-      - ../../deploily-odoo/src:/mnt/deploily-addons
+      - ./config:/etc/odoo:z
+      - ./src:/mnt/extra-addons:z
+      - ../../deploily-odoo/src:/mnt/deploily-addons:z
 
 volumes:
   db-data:

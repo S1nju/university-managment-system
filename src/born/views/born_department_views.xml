@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Specialized Department Kanban View -->
+    <record id="view_op_department_born_kanban" model="ir.ui.view">
+        <field name="name">op.department.born.kanban</field>
+        <field name="model">op.department</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="head_faculty_id"/>
+                <field name="description"/>
+                <field name="born_url"/>
+                <field name="course_count"/>
+                <field name="subject_count"/>
+                <field name="faculty_count"/>
+                <field name="project_count"/>
+                <field name="job_count"/>
+                <field name="volunteer_job_count"/>
+                <field name="election_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record">
+                            <div class="o_kanban_record_top mb-2">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                    <span class="badge text-bg-primary ms-2">
+                                        <field name="code"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body text-muted small">
+                                <div t-if="record.head_faculty_id.raw_value">
+                                    Head: <field name="head_faculty_id"/>
+                                </div>
+                                <div t-if="record.description.raw_value" class="mt-1">
+                                    <field name="description"/>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <span class="badge text-bg-light border">
+                                        <field name="course_count"/> Specialties
+                                    </span>
+                                    <span class="badge text-bg-light border">
+                                        <field name="subject_count"/> Subjects
+                                    </span>
+                                    <span class="badge text-bg-light border">
+                                        <field name="faculty_count"/> Teachers
+                                    </span>
+                                    <span class="badge text-bg-light border">
+                                        <field name="project_count"/> Projects
+                                    </span>
+                                    <span class="badge text-bg-warning border">
+                                        <field name="job_count"/> Jobs
+                                    </span>
+                                    <span class="badge text-bg-success border">
+                                        <field name="volunteer_job_count"/> Volunteer
+                                    </span>
+                                    <span class="badge text-bg-info border">
+                                        <field name="election_count"/> Elections
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-2 pt-2 border-top">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="text-muted small">
+                                        Route: <field name="born_url"/>
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <button name="action_open_born" type="object" class="btn btn-sm btn-primary">
+                                        Open Born
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Extend op.department form view with Born fields -->
+    <record id="view_op_department_form_born" model="ir.ui.view">
+        <field name="name">op.department.form.born</field>
+        <field name="model">op.department</field>
+        <field name="inherit_id" ref="openeducat_core.view_op_department_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Department Born Configuration">
+                    <group>
+                        <field name="head_faculty_id"/>
+                        <field name="born_url" widget="url"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action for Department Born Kanban -->
+    <record id="action_born_department_kanban" model="ir.actions.act_window">
+        <field name="name">Department Borns</field>
+        <field name="res_model">op.department</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_op_department_born_kanban"/>
+    </record>
+
+    <!-- Top-level Menu -->
+    <menuitem id="menu_born_root"
+              name="Department Born"
+              sequence="25"/>
+
+    <menuitem id="menu_born_departments"
+              name="Department Borns"
+              parent="menu_born_root"
+              action="action_born_department_kanban"
+              sequence="10"/>
+</odoo>
