@@ -1,53 +1,27 @@
-/* ENPO Oran Editorial Design System (Inspired by Eduzin) */
+/* ENPO Oran Editorial Design System — Navy & Gold/Yellow */
 
 :root {
-    --eduzin-forest: #163832;
-    --eduzin-forest-light: #1E4941;
-    --eduzin-lime: #C8F169;
-    --eduzin-lime-hover: #D8F78B;
-    --eduzin-cream: #F9F8F4;
-    --eduzin-ink: #111C19;
-    --eduzin-muted: #5A6B66;
-    --eduzin-border: #E2E8E5;
+    --enpo-navy: #0D2B52;
+    --enpo-navy-light: #164078;
+    --enpo-yellow: #F4B400;
+    --enpo-yellow-hover: #FFD028;
+    --enpo-cream: #F8FAFC;
+    --enpo-ink: #0F172A;
+    --enpo-muted: #526277;
+    --enpo-border: #E2E8F0;
 }
 
 .enpo-canvas {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--eduzin-cream);
-    color: var(--eduzin-ink);
+    background-color: var(--enpo-cream);
+    color: var(--enpo-ink);
     min-height: 85vh;
 }
 
-/* Minimal Forest Navbar */
-.enpo-subnav {
-    background-color: var(--eduzin-forest);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    position: sticky;
-    top: 0;
-    z-index: 900;
-}
-
-.enpo-subnav .nav-link {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.5rem 0.9rem;
-    border-radius: 999px;
-    transition: color 0.25s ease, background-color 0.25s ease;
-}
-
-.enpo-subnav .nav-link:hover,
-.enpo-subnav .nav-link.active {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-/* Lime Pill CTA */
+/* ENPO Yellow Pill CTA */
 .btn-eduzin-lime {
-    background-color: var(--eduzin-lime);
-    color: var(--eduzin-ink);
+    background-color: var(--enpo-yellow);
+    color: var(--enpo-navy);
     font-weight: 700;
     font-size: 0.82rem;
     letter-spacing: 0.04em;
@@ -63,13 +37,13 @@
 }
 
 .btn-eduzin-lime:hover {
-    background-color: var(--eduzin-lime-hover);
-    color: var(--eduzin-ink);
+    background-color: var(--enpo-yellow-hover);
+    color: var(--enpo-navy);
     transform: translateY(-2px);
 }
 
 .btn-eduzin-dark {
-    background-color: var(--eduzin-forest);
+    background-color: var(--enpo-navy);
     color: #fff;
     font-weight: 600;
     font-size: 0.82rem;
@@ -81,14 +55,14 @@
 }
 
 .btn-eduzin-dark:hover {
-    background-color: var(--eduzin-forest-light);
+    background-color: var(--enpo-navy-light);
     color: #fff;
     transform: translateY(-2px);
 }
 
-/* Forest Hero */
+/* ENPO Navy Hero */
 .enpo-forest-section {
-    background-color: var(--eduzin-forest);
+    background-color: var(--enpo-navy);
     color: #fff;
 }
 
@@ -103,7 +77,8 @@
     border-radius: 18px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.28);
+    border: 2px solid rgba(244, 180, 0, 0.35);
 }
 
 .enpo-hero-image-wrap img {
@@ -114,11 +89,11 @@
 }
 
 .enpo-seal-badge {
-    width: 76px;
-    height: 76px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
     background: #fff;
-    color: var(--eduzin-forest);
+    color: var(--enpo-navy);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,28 +101,28 @@
     font-size: 0.72rem;
     text-align: center;
     line-height: 1.1;
-    border: 2px dashed var(--eduzin-lime);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+    border: 3px solid var(--enpo-yellow);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
 }
 
-/* Clean Editorial Cards */
+/* Editorial Cards */
 .enpo-glass-card {
     background: #FFFFFF;
-    border: 1px solid var(--eduzin-border);
+    border: 1px solid var(--enpo-border);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(17, 28, 25, 0.04);
+    box-shadow: 0 10px 30px rgba(13, 43, 82, 0.05);
     transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
 }
 
 .enpo-glass-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 36px rgba(17, 28, 25, 0.08);
+    box-shadow: 0 18px 36px rgba(13, 43, 82, 0.1);
 }
 
 .enpo-photo-frame {
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 16px 32px rgba(17, 28, 25, 0.08);
+    box-shadow: 0 16px 32px rgba(13, 43, 82, 0.08);
 }
 
 .enpo-photo-frame img {
@@ -161,14 +136,14 @@
     font-size: 2.75rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    color: var(--eduzin-ink);
+    color: var(--enpo-navy);
     line-height: 1;
 }
 
 /* LinkedIn-style Job List Item */
 .enpo-job-item {
     background: #fff;
-    border: 1px solid var(--eduzin-border);
+    border: 1px solid var(--enpo-border);
     border-radius: 14px;
     padding: 1.15rem;
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -180,28 +155,61 @@
 
 .enpo-job-item:hover {
     transform: translateY(-2px);
-    border-color: var(--eduzin-forest);
-    box-shadow: 0 12px 24px rgba(22, 56, 50, 0.08);
+    border-color: var(--enpo-navy);
+    box-shadow: 0 12px 24px rgba(13, 43, 82, 0.08);
 }
 
 .enpo-job-item.active {
-    border-color: var(--eduzin-forest);
-    background: #F2F7F5;
-    box-shadow: 0 12px 24px rgba(22, 56, 50, 0.1);
+    border-color: var(--enpo-navy);
+    border-left: 4px solid var(--enpo-yellow);
+    background: #F1F5F9;
+    box-shadow: 0 12px 24px rgba(13, 43, 82, 0.1);
 }
 
 .enpo-avatar-badge {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: var(--eduzin-forest);
-    color: var(--eduzin-lime);
+    background: var(--enpo-navy);
+    color: var(--enpo-yellow);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
     font-size: 1rem;
     flex-shrink: 0;
+}
+
+/* Student Dashboard Sidebar */
+.enpo-sidebar {
+    background: var(--enpo-navy);
+    color: #fff;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 40px rgba(13, 43, 82, 0.14);
+}
+
+.enpo-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.enpo-sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.enpo-sidebar .nav-link.active {
+    background: var(--enpo-yellow);
+    color: var(--enpo-navy);
+    font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

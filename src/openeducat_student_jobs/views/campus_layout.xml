@@ -1,39 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Add Student Portal button in Odoo's existing top-right user dropdown -->
+    <template id="portal_user_dropdown_student" inherit_id="portal.user_dropdown" name="Student Portal Dropdown Link">
+        <xpath expr="//div[@id='o_logout_divider']" position="before">
+            <a t-if="user_id.is_student" href="/campus/profile" role="menuitem"
+               class="dropdown-item ps-3" id="o_student_portal_link">
+                <i class="fa fa-fw fa-graduation-cap me-1 small" style="color: #F4B400;"/> Student Portal
+            </a>
+        </xpath>
+    </template>
+
     <template id="campus_layout" name="ENPO Campus Layout">
         <t t-call="website.layout">
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"/>
             <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer="defer"/>
-            <div class="enpo-subnav py-3">
-                <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <a href="/campus" class="text-white text-decoration-none fw-bold d-flex align-items-center gap-2">
-                        <img src="/openeducat_student_jobs/static/src/img/enpo_logo.png" alt="ENPO Oran"
-                             style="height: 34px; width: 34px; object-fit: contain; background: #fff; border-radius: 8px; padding: 2px;"/>
-                        <span class="fs-5 tracking-tight">ENPO<span style="color: #C8F169;">.oran</span></span>
-                    </a>
-                    <nav class="nav gap-1">
-                        <a href="/campus" t-attf-class="nav-link #{active_nav == 'home' and 'active' or ''}">Home</a>
-                        <a href="/campus/jobs" t-attf-class="nav-link #{active_nav == 'jobs' and 'active' or ''}">Side Jobs</a>
-                        <a href="/campus/elections" t-attf-class="nav-link #{active_nav == 'elections' and 'active' or ''}">Elections</a>
-                        <a href="/campus/problems" t-attf-class="nav-link #{active_nav == 'problems' and 'active' or ''}">Problems</a>
-                        <a href="/campus/company" t-attf-class="nav-link #{active_nav == 'company' and 'active' or ''}">Companies</a>
-                        <a href="/campus/profile" t-attf-class="nav-link #{active_nav == 'profile' and 'active' or ''}">Profile</a>
-                    </nav>
-                    <div class="d-flex align-items-center gap-2">
-                        <t t-if="request.env.user._is_public()">
-                            <a href="/web/login?redirect=/campus" class="btn btn-sm bg-white text-dark fw-bold rounded-pill px-3 py-2">
-                                Sign In
-                            </a>
-                        </t>
-                        <t t-else="">
-                            <span class="text-white-50 small d-none d-md-inline"><t t-esc="request.env.user.name"/></span>
-                            <a href="/web/session/logout?redirect=/campus" class="btn btn-sm bg-white text-dark fw-semibold rounded-pill px-3">
-                                Logout
-                            </a>
-                        </t>
-                    </div>
-                </div>
-            </div>
             <div class="enpo-canvas pb-5">
                 <t t-out="0"/>
             </div>

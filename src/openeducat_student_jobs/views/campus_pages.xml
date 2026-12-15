@@ -222,67 +222,293 @@
         </t>
     </template>
 
-    <!-- Student Profile Page -->
-    <template id="campus_profile_page" name="ENPO Student Profile">
+    <!-- Student Dashboard with Sidebar -->
+    <template id="campus_profile_page" name="ENPO Student Dashboard">
         <t t-call="openeducat_student_jobs.campus_layout">
-            <div class="container py-5">
+            <div class="container py-4">
+                <t t-if="msg"><div class="alert alert-success"><t t-esc="msg"/></div></t>
+                <t t-if="err"><div class="alert alert-danger"><t t-esc="err"/></div></t>
+
                 <t t-if="not student">
                     <div class="enpo-glass-card p-4">No student profile is linked to this user account.</div>
                 </t>
                 <t t-else="">
                     <div class="row g-4">
-                        <div class="col-lg-4">
-                            <div class="enpo-glass-card p-4">
-                                <h4 class="fw-bold mb-1"><t t-esc="student.name"/></h4>
-                                <p class="text-muted small mb-3"><t t-esc="student.email or ''"/></p>
+                        <!-- Left Sidebar -->
+                        <div class="col-lg-3">
+                            <div class="enpo-sidebar position-sticky" style="top: 24px;">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="enpo-avatar-badge" style="background: #F4B400; color: #0D2B52;">
+                                        <t t-esc="(student.name or 'S')[:2].upper()"/>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold"><t t-esc="student.name"/></div>
+                                        <div class="small text-white-50"><t t-esc="student.email or ''"/></div>
+                                    </div>
+                                </div>
                                 <t t-if="student.is_representative">
-                                    <span class="badge bg-success mb-3">
+                                    <div class="badge w-100 py-2 mb-3" style="background: rgba(244,180,0,0.2); color: #F4B400; border: 1px solid #F4B400;">
                                         Elected: <t t-esc="dict(student._fields['representative_level'].selection).get(student.representative_level)"/>
-                                    </span>
-                                </t>
-                                <hr/>
-                                <h6 class="fw-bold">ENPO Enrollment</h6>
-                                <t t-foreach="student.course_detail_ids.filtered(lambda c: c.state == 'running')" t-as="sc">
-                                    <div class="small mb-2">
-                                        <div class="fw-semibold"><t t-esc="sc.course_id.name"/></div>
-                                        <div class="text-muted">
-                                            <t t-if="sc.batch_id">Batch: <t t-esc="sc.batch_id.name"/><br/></t>
-                                            <t t-if="sc.course_id.department_id">Dept: <t t-esc="sc.course_id.department_id.name"/></t>
-                                        </div>
                                     </div>
                                 </t>
+                                <hr class="border-light opacity-25"/>
+                                <nav class="nav flex-column gap-1">
+                                    <a href="/campus/profile?tab=overview"
+                                       t-attf-class="nav-link #{tab == 'overview' and 'active' or ''}">
+                                        <span>Overview</span>
+                                    </a>
+                                    <a href="/campus/profile?tab=jobs"
+                                       t-attf-class="nav-link #{tab == 'jobs' and 'active' or ''}">
+                                        <span>Side Jobs</span>
+                                        <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(matching_jobs)"/></span>
+                                    </a>
+                                    <a href="/campus/profile?tab=applications"
+                                       t-attf-class="nav-link #{tab == 'applications' and 'active' or ''}">
+                                        <span>Applications</span>
+                                        <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(student.job_application_ids)"/></span>
+                                    </a>
+                                    <a href="/campus/profile?tab=elections"
+                                       t-attf-class="nav-link #{tab == 'elections' and 'active' or ''}">
+                                        <span>Elections</span>
+                                        <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(active_elections)"/></span>
+                                    </a>
+                                    <a href="/campus/profile?tab=problems"
+                                       t-attf-class="nav-link #{tab == 'problems' and 'active' or ''}">
+                                        <span>Problem Reports</span>
+                                        <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(problems)"/></span>
+                                    </a>
+                                </nav>
                             </div>
                         </div>
-                        <div class="col-lg-8">
-                            <div class="enpo-glass-card p-4">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h5 class="fw-bold mb-0">My Job Applications</h5>
-                                    <a href="/campus/jobs" class="btn btn-sm btn-primary rounded-pill">Browse Jobs</a>
+
+                        <!-- Main Dashboard Content -->
+                        <div class="col-lg-9">
+                            <!-- TAB: OVERVIEW -->
+                            <t t-if="tab == 'overview'">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="enpo-glass-card p-3">
+                                            <div class="small text-muted">Matching Jobs</div>
+                                            <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(matching_jobs)"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="enpo-glass-card p-3">
+                                            <div class="small text-muted">My Applications</div>
+                                            <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(student.job_application_ids)"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="enpo-glass-card p-3">
+                                            <div class="small text-muted">Active Elections</div>
+                                            <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(active_elections)"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="enpo-glass-card p-3">
+                                            <div class="small text-muted">Problem Reports</div>
+                                            <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(problems)"/></div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <t t-if="not student.job_application_ids">
-                                    <p class="text-muted mb-0">You haven't applied to any side jobs yet.</p>
+
+                                <div class="enpo-glass-card p-4">
+                                    <h5 class="fw-bold mb-3">ENPO Academic Profile</h5>
+                                    <t t-foreach="student.course_detail_ids.filtered(lambda c: c.state == 'running')" t-as="sc">
+                                        <div class="p-3 rounded-3 bg-light mb-2 d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-bold"><t t-esc="sc.course_id.name"/></div>
+                                                <div class="small text-muted">
+                                                    Department: <t t-esc="sc.course_id.department_id.name or '-'"/> •
+                                                    Batch: <t t-esc="sc.batch_id.name or '-'"/>
+                                                </div>
+                                            </div>
+                                            <span class="badge" style="background: #0D2B52; color: #F4B400;">
+                                                <t t-esc="sc.roll_number or 'ENPO'"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- TAB: SIDE JOBS -->
+                            <t t-if="tab == 'jobs'">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold mb-0">Filtered Side Jobs For Your Track</h4>
+                                    <a href="/campus/jobs" class="btn btn-sm btn-outline-dark rounded-pill">Open Full Job Board</a>
+                                </div>
+                                <t t-if="not matching_jobs">
+                                    <div class="enpo-glass-card p-4 text-muted">No approved side jobs currently match your department or specialty.</div>
                                 </t>
-                                <t t-else="">
-                                    <table class="table table-hover align-middle mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Job</th>
-                                                <th>Company</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <t t-foreach="student.job_application_ids" t-as="app">
-                                                <tr>
-                                                    <td><a t-attf-href="/campus/jobs/#{app.job_id.id}"><t t-esc="app.job_id.name"/></a></td>
-                                                    <td><t t-esc="app.company_id.name"/></td>
-                                                    <td><span class="badge bg-info text-dark"><t t-esc="app.state"/></span></td>
-                                                </tr>
+                                <div class="d-flex flex-column gap-3">
+                                    <t t-foreach="matching_jobs" t-as="job">
+                                        <div class="enpo-glass-card p-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <h5 class="fw-bold mb-0"><t t-esc="job.name"/></h5>
+                                                    <div class="small text-muted"><t t-esc="job.company_id.name"/> • <t t-esc="job.time_slot or job.schedule_type"/> • <t t-esc="job.compensation or ''"/></div>
+                                                </div>
+                                                <span class="badge" style="background: #0D2B52; color: #F4B400;">
+                                                    <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
+                                                </span>
+                                            </div>
+                                            <p class="small mb-3"><t t-esc="job.description"/></p>
+                                            <t t-if="job.id in applied_job_ids">
+                                                <span class="badge bg-success">Already Applied</span>
                                             </t>
-                                        </tbody>
-                                    </table>
+                                            <t t-else="">
+                                                <form action="/campus/job/apply" method="post" class="d-flex gap-2">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                    <input type="hidden" name="next_url" value="/campus/profile?tab=jobs"/>
+                                                    <input type="text" name="motivation" class="form-control form-control-sm" placeholder="Availability / short note..." required="required"/>
+                                                    <button type="submit" class="btn-eduzin-lime btn-sm text-nowrap">Apply</button>
+                                                </form>
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- TAB: APPLICATIONS -->
+                            <t t-if="tab == 'applications'">
+                                <div class="enpo-glass-card p-4">
+                                    <h4 class="fw-bold mb-3">My Job Applications</h4>
+                                    <t t-if="not student.job_application_ids">
+                                        <p class="text-muted mb-0">You haven't applied to any side jobs yet.</p>
+                                    </t>
+                                    <t t-else="">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Job</th>
+                                                    <th>Company</th>
+                                                    <th>Note</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="student.job_application_ids" t-as="app">
+                                                    <tr>
+                                                        <td><a t-attf-href="/campus/jobs/#{app.job_id.id}" class="fw-semibold"><t t-esc="app.job_id.name"/></a></td>
+                                                        <td><t t-esc="app.company_id.name"/></td>
+                                                        <td class="small text-muted"><t t-esc="app.motivation"/></td>
+                                                        <td><span class="badge bg-warning text-dark"><t t-esc="app.state"/></span></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- TAB: ELECTIONS -->
+                            <t t-if="tab == 'elections'">
+                                <h4 class="fw-bold mb-3">Active Elections</h4>
+                                <t t-if="not active_elections">
+                                    <div class="enpo-glass-card p-4 text-muted">No active elections available for your class/promo right now.</div>
                                 </t>
-                            </div>
+                                <div class="d-flex flex-column gap-3">
+                                    <t t-foreach="active_elections" t-as="election">
+                                        <div class="enpo-glass-card p-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <h5 class="fw-bold mb-0"><t t-esc="election.name"/></h5>
+                                                <span class="badge bg-warning text-dark">
+                                                    <t t-esc="dict(election._fields['level'].selection).get(election.level)"/>
+                                                </span>
+                                            </div>
+                                            <t t-if="election.id in voted_election_ids">
+                                                <div class="alert alert-success py-2 small">You have already voted in this election.</div>
+                                            </t>
+                                            <div class="d-flex flex-column gap-2">
+                                                <t t-foreach="election.candidate_ids" t-as="cand">
+                                                    <div class="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center">
+                                                        <div>
+                                                            <div class="fw-bold"><t t-esc="cand.student_id.name"/></div>
+                                                            <div class="small text-muted"><t t-esc="cand.manifesto or ''"/></div>
+                                                        </div>
+                                                        <t t-if="election.id not in voted_election_ids">
+                                                            <form action="/campus/election/vote" method="post">
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="election_id" t-att-value="election.id"/>
+                                                                <input type="hidden" name="candidate_id" t-att-value="cand.id"/>
+                                                                <input type="hidden" name="next_url" value="/campus/profile?tab=elections"/>
+                                                                <button type="submit" class="btn-eduzin-lime btn-sm">Vote</button>
+                                                            </form>
+                                                        </t>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- TAB: PROBLEMS -->
+                            <t t-if="tab == 'problems'">
+                                <h4 class="fw-bold mb-3">Representative Problem Reporting</h4>
+                                <t t-if="student.is_representative">
+                                    <div class="enpo-glass-card p-4 mb-4">
+                                        <h6 class="fw-bold mb-3">Report a New Problem</h6>
+                                        <form action="/campus/problem/report" method="post" class="row g-2">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="next_url" value="/campus/profile?tab=problems"/>
+                                            <div class="col-md-6">
+                                                <input type="text" name="name" class="form-control" placeholder="Problem Title" required="required"/>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <select name="category" class="form-select">
+                                                    <option value="academic">Academic / Courses</option>
+                                                    <option value="facility">Classroom / Facilities</option>
+                                                    <option value="discipline">Discipline / Conduct</option>
+                                                    <option value="administrative">Administrative</option>
+                                                    <option value="other">Other</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <select name="priority" class="form-select">
+                                                    <option value="1">Normal</option>
+                                                    <option value="2">High</option>
+                                                    <option value="3">Urgent</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <textarea name="description" class="form-control" rows="2" placeholder="Describe the issue..." required="required"></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">Submit Report</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </t>
+                                <div class="enpo-glass-card p-4">
+                                    <t t-if="not problems">
+                                        <p class="text-muted mb-0">No problem reports found.</p>
+                                    </t>
+                                    <t t-else="">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Ref</th>
+                                                    <th>Subject</th>
+                                                    <th>Routed To</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="problems" t-as="prb">
+                                                    <tr>
+                                                        <td class="fw-semibold"><t t-esc="prb.reference"/></td>
+                                                        <td><t t-esc="prb.name"/></td>
+                                                        <td class="small text-muted"><t t-esc="prb.visible_to_summary"/></td>
+                                                        <td><span class="badge bg-secondary"><t t-esc="prb.state"/></span></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                </div>
+                            </t>
                         </div>
                     </div>
                 </t>

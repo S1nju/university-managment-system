@@ -10,6 +10,7 @@
         'security/job_security.xml',
         'security/ir.model.access.csv',
         'data/ir_sequence_data.xml',
+        'data/website_menu.xml',
         'views/company_view.xml',
         'views/job_view.xml',
         'views/student_view.xml',

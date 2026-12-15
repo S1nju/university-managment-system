@@ -179,7 +179,7 @@
                         <div class="col-md-6 col-lg-4 enpo-stagger">
                             <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge rounded-pill" style="background: #163832; color: #C8F169;"><t t-esc="dept.code"/></span>
+                                    <span class="badge rounded-pill" style="background: #0D2B52; color: #F4B400;"><t t-esc="dept.code"/></span>
                                     <t t-if="dept.head_id">
                                         <small class="text-muted">HOD: <t t-esc="dept.head_id.name"/></small>
                                     </t>

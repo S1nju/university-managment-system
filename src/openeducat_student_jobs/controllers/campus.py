@@ -91,7 +91,7 @@ class CampusHubController(Website):
         })
 
     @http.route(['/campus/job/apply'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_job_apply(self, job_id=None, motivation='', **kwargs):
+    def campus_job_apply(self, job_id=None, motivation='', next_url='', **kwargs):
         student = self._get_current_student()
         if not student:
             return request.redirect('/campus/jobs?err=No+student+profile+linked+to+your+account')
@@ -104,6 +104,8 @@ class CampusHubController(Website):
                 'student_id': student.id,
                 'motivation': motivation or 'Interested in this position.',
             })
+            if next_url:
+                return request.redirect(f'{next_url}&msg=Application+submitted+successfully')
             return request.redirect(f'/campus/jobs/{job.id}?msg=Application+submitted+successfully')
         except Exception as e:
             return request.redirect(f'/campus/jobs?err={quote_plus(str(e))}')
@@ -135,7 +137,7 @@ class CampusHubController(Website):
         })
 
     @http.route(['/campus/election/vote'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_election_vote(self, election_id=None, candidate_id=None, **kwargs):
+    def campus_election_vote(self, election_id=None, candidate_id=None, next_url='', **kwargs):
         student = self._get_current_student()
         if not student:
             return request.redirect('/campus/elections?err=No+student+profile+linked+to+your+account')
@@ -145,6 +147,8 @@ class CampusHubController(Website):
                 'voter_id': student.id,
                 'candidate_id': int(candidate_id),
             })
+            if next_url:
+                return request.redirect(f'{next_url}&msg=Your+vote+has+been+recorded')
             return request.redirect('/campus/elections?msg=Your+vote+has+been+recorded')
         except Exception as e:
             return request.redirect(f'/campus/elections?err={quote_plus(str(e))}')
@@ -169,7 +173,7 @@ class CampusHubController(Website):
         })
 
     @http.route(['/campus/problem/report'], type='http', auth='user', website=True, methods=['POST'])
-    def campus_problem_report(self, name='', category='academic', priority='1', description='', **kwargs):
+    def campus_problem_report(self, name='', category='academic', priority='1', description='', next_url='', **kwargs):
         student = self._get_current_student()
         if not student or not student.is_representative:
             return request.redirect('/campus/problems?err=Only+elected+representatives+can+report+problems')
@@ -181,6 +185,8 @@ class CampusHubController(Website):
                 'description': description,
                 'reporter_id': student.id,
             })
+            if next_url:
+                return request.redirect(f'{next_url}&msg=Problem+reported+and+routed+to+administrators')
             return request.redirect('/campus/problems?msg=Problem+reported+and+routed+to+administrators')
         except Exception as e:
             return request.redirect(f'/campus/problems?err={quote_plus(str(e))}')
@@ -241,9 +247,45 @@ class CampusHubController(Website):
             return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 
     @http.route(['/campus/profile'], type='http', auth='user', website=True)
-    def campus_profile(self, **kwargs):
+    def campus_profile(self, tab='overview', msg=None, err=None, **kwargs):
         student = self._get_current_student()
+        Job = request.env['op.student.job'].sudo()
+        Election = request.env['op.student.election'].sudo()
+        Problem = request.env['op.student.problem'].sudo()
+
+        if student:
+            matching_jobs = Job.search([('state', '=', 'approved')]).filtered(
+                lambda j: j.is_job_matching_student(student))
+            applied_job_ids = set(student.job_application_ids.mapped('job_id').ids)
+            active_elections = Election.search([('state', '=', 'active')]).filtered(
+                lambda e: e.is_student_eligible(student))
+            voted_election_ids = set(
+                request.env['op.student.election.vote'].sudo().search([
+                    ('voter_id', '=', student.id),
+                    ('election_id', 'in', active_elections.ids),
+                ]).mapped('election_id').ids)
+            problems = Problem.search([
+                '|', '|',
+                ('reporter_id', '=', student.id),
+                ('promo_head_ids', 'in', [student.id]),
+                ('school_head_ids', 'in', [student.id]),
+            ])
+        else:
+            matching_jobs = Job.browse()
+            applied_job_ids = set()
+            active_elections = Election.browse()
+            voted_election_ids = set()
+            problems = Problem.browse()
+
         return request.render('openeducat_student_jobs.campus_profile_page', {
             'active_nav': 'profile',
+            'tab': tab,
             'student': student,
+            'matching_jobs': matching_jobs,
+            'applied_job_ids': applied_job_ids,
+            'active_elections': active_elections,
+            'voted_election_ids': voted_election_ids,
+            'problems': problems,
+            'msg': msg,
+            'err': err,
         })
