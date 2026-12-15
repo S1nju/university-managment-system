@@ -1,0 +1,112 @@
+name: Create and publish a Docker image
+
+# Configures this workflow to run every time a change is pushed to the branch called `release`.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Defines two custom environment variables for the workflow. These are used for the Container registry domain, and a name for the Docker image that this workflow builds.
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+# There is a single job in this workflow. It's configured to run on the latest available version of Ubuntu.
+jobs:
+  build-and-push-image:
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'mahara-school'
+    # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+      #
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      # Uses the `docker/login-action` action to log in to the Container registry registry using the account and password that will publish the packages. Once published, the packages are scoped to the account defined here.
+      - name: Log in to the Container registry
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # This step uses [docker/metadata-action](https://github.com/docker/metadata-action#about) to extract tags and labels that will be applied to the specified image. The `id` "meta" allows the output of this step to be referenced in a subsequent step. The `images` value provides the base name for the tags and labels.
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+      # This step uses the `docker/build-push-action` action to build the image, based on your repository's `Dockerfile`. If the build succeeds, it pushes the image to GitHub Packages.
+      # It uses the `context` parameter to define the build's context as the set of files located in the specified path. For more information, see "[Usage](https://github.com/docker/build-push-action#usage)" in the README of the `docker/build-push-action` repository.
+      # It uses the `tags` and `labels` parameters to tag and label the image with the output from the "meta" step.
+      - name: Build and push Docker image
+        id: push
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  deploiy-image:
+    runs-on: arc-rs-mahara
+    needs: build-and-push-image # 👈 Ensures it runs only after build-and-push-image completes
+    if: github.repository_owner == 'mahara-school' # 👈 Restrict to 'mahara-school' org
+    steps:
+      - run: |
+          echo "🎉 Deploy using runner scale set runners:)"
+          for attempt in 1 2 3 4 5; do
+            if kubectl -n mahara rollout restart deployment odoo; then
+              echo "🎉 Deployment rollout restart triggered"
+              break
+            fi
+            echo "kubectl rollout restart failed (attempt ${attempt}/5), retrying in 15s..."
+            sleep 15
+          done
+          echo "Waiting for rollout to finish..."
+          kubectl -n mahara rollout status deployment odoo --timeout=180s || true
+          echo "Deployment finished successfully."
+
+# name: Create and publish a Docker image
+
+# on:
+#   push:
+#     branches:
+#       - "18.0"
+#   workflow_dispatch:
+
+# env:
+#   REGISTRY: registry.deploily.app
+#   IMAGE_NAME: maharaschool/odoo
+#   ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: "true"
+
+# jobs:
+#   build-and-push-image:
+#     runs-on: ubuntu-latest
+#     if: github.repository_owner == 'S1nju'
+#     permissions:
+#       contents: read
+#       packages: write
+#       attestations: write
+#       id-token: write
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
+
+#       - name: Install Buildah
+#         run: sudo apt-get update && sudo apt-get install -y buildah
+
+#       - name: Build image with Buildah
+#         run: |
+#           sudo buildah bud -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }} .
+
+#       - name: Push image with Skopeo
+#         run: |
+#           sudo skopeo login registry.deploily.app -u "${{ secrets.REGISTRY_USERNAME }}" -p "${{ secrets.REGISTRY_PASSWORD }}"
+#           sudo skopeo copy --debug --retry-times 5 --dest-compress-format gzip \
+#             containers-storage:${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }} \
+#             docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
