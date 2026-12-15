@@ -135,145 +135,17 @@
         </t>
     </template>
 
-    <!-- Company Portal Page -->
+    <!-- Company Portal Page (Full-Page & Full-Height Sidebar) -->
     <template id="campus_company_page" name="ENPO Partner Company Portal">
         <t t-call="openeducat_student_jobs.campus_layout">
-            <div class="container py-5">
-                <div class="mb-4">
-                    <h1 class="h3 fw-bold">Partner Company Portal</h1>
-                    <p class="text-muted">Validated companies can post flexible side jobs for ENPO Oran students.</p>
-                </div>
-                <t t-if="msg"><div class="alert alert-success"><t t-esc="msg"/></div></t>
-                <t t-if="err"><div class="alert alert-danger"><t t-esc="err"/></div></t>
-
-                <t t-if="my_company and my_company.state == 'validated'">
-                    <div class="enpo-glass-card p-4 mb-4">
-                        <h5 class="fw-bold mb-3">Post a Side Job (<t t-esc="my_company.name"/>)</h5>
-                        <form action="/campus/job/post" method="post" enctype="multipart/form-data" class="row g-3">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <div class="col-md-6">
-                                <input type="text" name="name" class="form-control" placeholder="Job Title" required="required"/>
-                            </div>
-                            <div class="col-md-3">
-                                <select name="schedule_type" class="form-select">
-                                    <option value="part_time">Part-Time</option>
-                                    <option value="weekend">Weekends Only</option>
-                                    <option value="evening">Evenings</option>
-                                    <option value="flexible">Flexible / Remote</option>
-                                    <option value="internship">Internship</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" name="time_slot" class="form-control" placeholder="e.g. Sat 09:00-13:00"/>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="number" name="hours_per_week" class="form-control" placeholder="Hours / week" value="10"/>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="number" name="max_candidates" class="form-control" placeholder="Max Candidates" value="3" min="1"/>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="number" name="points_reward" class="form-control" placeholder="Campus Points" value="150" min="10"/>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" name="compensation" class="form-control" placeholder="Pay (e.g. 2000 DZD/hr)"/>
-                            </div>
-                            <div class="col-md-6">
-                                <input type="text" name="location" class="form-control" placeholder="Location / Remote"/>
-                            </div>
-                            <div class="col-md-6">
-                                <input type="file" name="job_photo" class="form-control" accept="image/*"/>
-                            </div>
-                            <div class="col-12">
-                                <textarea name="description" class="form-control" rows="3" placeholder="Job description &amp; desired profiles..." required="required"></textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-primary rounded-pill px-4">Submit for University Approval</button>
-                            </div>
-                        </form>
+            <t t-if="not my_company">
+                <div class="container py-5">
+                    <div class="mb-4">
+                        <h1 class="h3 fw-bold">Partner Company Portal</h1>
+                        <p class="text-muted">Register your company for ENPO validation to post flexible side jobs.</p>
                     </div>
-
-                    <!-- Company Jobs & Candidate Management -->
-                    <div class="enpo-glass-card p-4">
-                        <h5 class="fw-bold mb-3">My Posted Jobs &amp; Candidates</h5>
-                        <t t-if="not my_company.job_ids">
-                            <p class="text-muted mb-0">No jobs posted yet.</p>
-                        </t>
-                        <t t-foreach="my_company.job_ids" t-as="cjob">
-                            <div class="border rounded-3 p-3 mb-3 bg-white">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <span class="fw-bold"><t t-esc="cjob.name"/></span>
-                                        <span class="badge bg-light text-dark border ms-2">
-                                            Accepted: <t t-esc="cjob.accepted_count"/> / <t t-esc="cjob.max_candidates"/>
-                                        </span>
-                                        <span class="badge bg-warning text-dark ms-1">+<t t-esc="cjob.points_reward"/> pts</span>
-                                    </div>
-                                    <span class="badge bg-primary"><t t-esc="cjob.state"/></span>
-                                </div>
-                                <t t-if="not cjob.application_ids">
-                                    <div class="small text-muted">No candidates have applied yet.</div>
-                                </t>
-                                <t t-else="">
-                                    <table class="table table-sm align-middle mb-0">
-                                        <thead>
-                                            <tr><th>Numeric ID</th><th>Student</th><th>CV</th><th>Note</th><th>Status</th><th>Actions</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            <t t-foreach="cjob.application_ids" t-as="app">
-                                                <tr>
-                                                    <td class="fw-semibold"><t t-esc="app.student_numeric_id or '-'"/></td>
-                                                    <td><t t-esc="app.student_id.name"/></td>
-                                                    <td>
-                                                        <t t-if="app.cv_file">
-                                                            <a t-attf-href="/web/content/op.student.job.application/#{app.id}/cv_file/#{app.cv_filename or 'cv.pdf'}?download=true"
-                                                               class="btn btn-sm btn-outline-secondary py-0 px-2">CV</a>
-                                                        </t>
-                                                        <t t-else="">—</t>
-                                                    </td>
-                                                    <td class="small text-muted"><t t-esc="app.motivation"/></td>
-                                                    <td><span class="badge bg-secondary"><t t-esc="app.state"/></span></td>
-                                                    <td>
-                                                        <div class="d-flex gap-1">
-                                                            <t t-if="app.state in ('submitted', 'shortlisted')">
-                                                                <form action="/campus/company/application/action" method="post">
-                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
-                                                                    <input type="hidden" name="action_type" value="accept"/>
-                                                                    <button type="submit" class="btn btn-sm btn-success py-0 px-2">Accept</button>
-                                                                </form>
-                                                                <form action="/campus/company/application/action" method="post">
-                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
-                                                                    <input type="hidden" name="action_type" value="reject"/>
-                                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Reject</button>
-                                                                </form>
-                                                            </t>
-                                                            <t t-if="app.state == 'accepted'">
-                                                                <form action="/campus/company/application/action" method="post">
-                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
-                                                                    <input type="hidden" name="action_type" value="done"/>
-                                                                    <button type="submit" class="btn btn-sm btn-primary py-0 px-2">Mark Done (+pts)</button>
-                                                                </form>
-                                                            </t>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </t>
-                                        </tbody>
-                                    </table>
-                                </t>
-                            </div>
-                        </t>
-                    </div>
-                </t>
-                <t t-elif="my_company">
-                    <div class="alert alert-warning">
-                        Your company <strong><t t-esc="my_company.name"/></strong> is currently <strong><t t-esc="my_company.state"/></strong>. Once validated by ENPO Admin, you can post side jobs here.
-                    </div>
-                </t>
-                <t t-else="">
+                    <t t-if="msg"><div class="alert alert-success"><t t-esc="msg"/></div></t>
+                    <t t-if="err"><div class="alert alert-danger"><t t-esc="err"/></div></t>
                     <div class="enpo-glass-card p-4">
                         <h5 class="fw-bold mb-3">Register Your Company</h5>
                         <form action="/campus/company/register" method="post" class="row g-3">
@@ -301,8 +173,260 @@
                             </div>
                         </form>
                     </div>
-                </t>
-            </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="enpo-portal-shell">
+                    <!-- Full-Height Company Sidebar -->
+                    <aside class="enpo-sidebar-full">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="enpo-avatar-badge" style="background: #F4B400; color: #0D2B52;">
+                                <t t-esc="(my_company.name or 'C')[:2].upper()"/>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="fw-semibold text-white text-truncate"><t t-esc="my_company.name"/></div>
+                                <div class="small text-white-50 text-truncate"><t t-esc="my_company.industry or my_company.email"/></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <span t-attf-class="badge #{my_company.state == 'validated' and 'bg-warning text-dark' or 'bg-light text-dark'}">
+                                <t t-esc="dict(my_company._fields['state'].selection).get(my_company.state)"/>
+                            </span>
+                            <button class="btn btn-sm btn-outline-light d-lg-none" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#enpoCompanyNav"
+                                    aria-expanded="false" aria-controls="enpoCompanyNav">
+                                <i class="fa fa-bars me-1"/> Menu
+                            </button>
+                        </div>
+
+                        <hr class="border-light opacity-25 mt-0"/>
+                        <nav id="enpoCompanyNav" class="nav flex-column gap-1 collapse d-lg-flex">
+                            <a href="/campus/company?tab=overview" t-attf-class="nav-link #{tab == 'overview' and 'active' or ''}">
+                                <span><i class="fa fa-building me-2"/>Overview</span>
+                            </a>
+                            <a href="/campus/company?tab=jobs" t-attf-class="nav-link #{tab == 'jobs' and 'active' or ''}">
+                                <span><i class="fa fa-briefcase me-2"/>Posted Jobs</span>
+                                <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(my_company.job_ids)"/></span>
+                            </a>
+                            <a href="/campus/company?tab=candidates" t-attf-class="nav-link #{tab == 'candidates' and 'active' or ''}">
+                                <span><i class="fa fa-users me-2"/>Candidates</span>
+                                <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(all_apps)"/></span>
+                            </a>
+                            <t t-if="my_company.state == 'validated'">
+                                <a href="/campus/company?tab=post" t-attf-class="nav-link #{tab == 'post' and 'active' or ''}">
+                                    <span><i class="fa fa-plus-circle me-2"/>Post a Job</span>
+                                </a>
+                            </t>
+                        </nav>
+                    </aside>
+
+                    <!-- Full-Width Main Content -->
+                    <main class="enpo-portal-main">
+                        <t t-if="msg"><div class="alert alert-success"><t t-esc="msg"/></div></t>
+                        <t t-if="err"><div class="alert alert-danger"><t t-esc="err"/></div></t>
+
+                        <t t-if="my_company.state != 'validated'">
+                            <div class="alert alert-warning">
+                                Your company <strong><t t-esc="my_company.name"/></strong> is currently <strong><t t-esc="my_company.state"/></strong>. Once validated by ENPO Admin, you can post side jobs.
+                            </div>
+                        </t>
+
+                        <!-- TAB: OVERVIEW -->
+                        <t t-if="tab == 'overview'">
+                            <h2 class="h4 fw-bold mb-4"><t t-esc="my_company.name"/> — Company Portal</h2>
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-6 col-xl-4">
+                                    <div class="enpo-glass-card p-3">
+                                        <div class="small text-muted">Posted Jobs</div>
+                                        <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(my_company.job_ids)"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-xl-4">
+                                    <div class="enpo-glass-card p-3">
+                                        <div class="small text-muted">Total Candidates</div>
+                                        <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(all_apps)"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-xl-4">
+                                    <div class="enpo-glass-card p-3">
+                                        <div class="small text-muted">Completed Jobs</div>
+                                        <div class="enpo-stat-num fs-2 mt-1"><t t-esc="len(all_apps.filtered(lambda a: a.state == 'done'))"/></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="enpo-glass-card p-4">
+                                <h5 class="fw-bold mb-3">Company Details</h5>
+                                <div class="row g-2 small">
+                                    <div class="col-md-6"><strong>Industry:</strong> <t t-esc="my_company.industry or '-'"/></div>
+                                    <div class="col-md-6"><strong>Registration:</strong> <t t-esc="my_company.registration_number or '-'"/></div>
+                                    <div class="col-md-6"><strong>Email:</strong> <t t-esc="my_company.email"/></div>
+                                    <div class="col-md-6"><strong>Phone:</strong> <t t-esc="my_company.phone or '-'"/></div>
+                                    <div class="col-12 mt-2 text-muted"><t t-esc="my_company.description or ''"/></div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- TAB: POST A JOB -->
+                        <t t-if="tab == 'post' and my_company.state == 'validated'">
+                            <h3 class="h4 fw-bold mb-3">Post a New Side Job</h3>
+                            <div class="enpo-glass-card p-4">
+                                <form action="/campus/job/post" method="post" enctype="multipart/form-data" class="row g-3">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="col-md-6">
+                                        <input type="text" name="name" class="form-control" placeholder="Job Title" required="required"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="schedule_type" class="form-select">
+                                            <option value="part_time">Part-Time</option>
+                                            <option value="weekend">Weekends Only</option>
+                                            <option value="evening">Evenings</option>
+                                            <option value="flexible">Flexible / Remote</option>
+                                            <option value="internship">Internship</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" name="time_slot" class="form-control" placeholder="e.g. Sat 09:00-13:00"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="hours_per_week" class="form-control" placeholder="Hours / week" value="10"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="max_candidates" class="form-control" placeholder="Max Candidates" value="3" min="1"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="points_reward" class="form-control" placeholder="Campus Points" value="150" min="10"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" name="compensation" class="form-control" placeholder="Pay (e.g. 2000 DZD/hr)"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="location" class="form-control" placeholder="Location / Remote"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="file" name="job_photo" class="form-control" accept="image/*"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="description" class="form-control" rows="3" placeholder="Job description &amp; desired profiles..." required="required"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Submit for University Approval</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </t>
+
+                        <!-- TAB: POSTED JOBS -->
+                        <t t-if="tab == 'jobs'">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h3 class="h4 fw-bold mb-0">My Posted Jobs</h3>
+                                <t t-if="my_company.state == 'validated'">
+                                    <a href="/campus/company?tab=post" class="btn btn-sm btn-primary">+ Post a Job</a>
+                                </t>
+                            </div>
+                            <t t-if="not my_company.job_ids">
+                                <div class="enpo-glass-card p-4 text-muted">No jobs posted yet.</div>
+                            </t>
+                            <div class="row g-3">
+                                <t t-foreach="my_company.job_ids" t-as="cjob">
+                                    <div class="col-md-6">
+                                        <div class="enpo-glass-card overflow-hidden h-100 d-flex flex-column">
+                                            <t t-if="cjob.image_1920">
+                                                <img t-att-src="image_data_uri(cjob.image_1920)" t-att-alt="cjob.name"
+                                                     style="width: 100%; height: 150px; object-fit: cover;"/>
+                                            </t>
+                                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <h6 class="fw-bold mb-0"><t t-esc="cjob.name"/></h6>
+                                                    <span class="badge bg-primary"><t t-esc="cjob.state"/></span>
+                                                </div>
+                                                <div class="small text-muted mb-2">
+                                                    Accepted: <t t-esc="cjob.accepted_count"/> / <t t-esc="cjob.max_candidates"/> •
+                                                    +<t t-esc="cjob.points_reward"/> pts
+                                                </div>
+                                                <div class="mt-auto">
+                                                    <a href="/campus/company?tab=candidates" class="btn btn-sm btn-outline-secondary">
+                                                        View Candidates (<t t-esc="cjob.application_count"/>)
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- TAB: CANDIDATES -->
+                        <t t-if="tab == 'candidates'">
+                            <h3 class="h4 fw-bold mb-3">All Job Candidates</h3>
+                            <div class="enpo-glass-card p-4">
+                                <t t-if="not all_apps">
+                                    <p class="text-muted mb-0">No candidates have applied to your jobs yet.</p>
+                                </t>
+                                <t t-else="">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Numeric ID</th>
+                                                    <th>Student</th>
+                                                    <th>Job</th>
+                                                    <th>CV</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="all_apps" t-as="app">
+                                                    <tr>
+                                                        <td class="fw-semibold"><t t-esc="app.student_numeric_id or '-'"/></td>
+                                                        <td><t t-esc="app.student_id.name"/></td>
+                                                        <td class="small"><t t-esc="app.job_id.name"/></td>
+                                                        <td>
+                                                            <t t-if="app.cv_file">
+                                                                <a t-attf-href="/web/content/op.student.job.application/#{app.id}/cv_file/#{app.cv_filename or 'cv.pdf'}?download=true"
+                                                                   class="btn btn-sm btn-outline-secondary py-0 px-2">CV</a>
+                                                            </t>
+                                                            <t t-else="">—</t>
+                                                        </td>
+                                                        <td><span class="badge bg-secondary"><t t-esc="app.state"/></span></td>
+                                                        <td>
+                                                            <div class="d-flex gap-1">
+                                                                <t t-if="app.state in ('submitted', 'shortlisted')">
+                                                                    <form action="/campus/company/application/action" method="post">
+                                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                        <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                        <input type="hidden" name="action_type" value="accept"/>
+                                                                        <button type="submit" class="btn btn-sm btn-success py-0 px-2">Accept</button>
+                                                                    </form>
+                                                                    <form action="/campus/company/application/action" method="post">
+                                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                        <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                        <input type="hidden" name="action_type" value="reject"/>
+                                                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Reject</button>
+                                                                    </form>
+                                                                </t>
+                                                                <t t-if="app.state == 'accepted'">
+                                                                    <form action="/campus/company/application/action" method="post">
+                                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                        <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                        <input type="hidden" name="action_type" value="done"/>
+                                                                        <button type="submit" class="btn btn-sm btn-primary py-0 px-2">Mark Done (+pts)</button>
+                                                                    </form>
+                                                                </t>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </main>
+                </div>
+            </t>
         </t>
     </template>
 

@@ -7,6 +7,11 @@
                class="dropdown-item ps-3" id="o_student_portal_link">
                 <i class="fa fa-fw fa-graduation-cap me-1 small" style="color: #F4B400;"/> Student Portal
             </a>
+            <a t-if="request.env['op.partner.company'].sudo().search([('user_id', '=', user_id.id)], limit=1)"
+               href="/campus/company" role="menuitem"
+               class="dropdown-item ps-3" id="o_company_portal_link">
+                <i class="fa fa-fw fa-building me-1 small" style="color: #F4B400;"/> Company Portal
+            </a>
         </xpath>
     </template>
 

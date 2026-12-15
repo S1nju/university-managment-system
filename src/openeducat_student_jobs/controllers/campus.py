@@ -197,14 +197,17 @@ class CampusHubController(Website):
             return request.redirect(f'/campus/problems?err={quote_plus(str(e))}')
 
     @http.route(['/campus/company'], type='http', auth='user', website=True)
-    def campus_company(self, msg=None, err=None, **kwargs):
+    def campus_company(self, tab='overview', msg=None, err=None, **kwargs):
         student = self._get_current_student()
         Company = request.env['op.partner.company'].sudo()
         my_company = Company.search([('user_id', '=', request.env.uid)], limit=1)
+        all_apps = my_company.job_ids.mapped('application_ids') if my_company else request.env['op.student.job.application'].browse()
         return request.render('openeducat_student_jobs.campus_company_page', {
             'active_nav': 'company',
+            'tab': tab,
             'student': student,
             'my_company': my_company,
+            'all_apps': all_apps,
             'msg': msg,
             'err': err,
         })
@@ -272,14 +275,14 @@ class CampusHubController(Website):
                 return request.redirect('/campus/company?err=Application+not+found')
             if action_type == 'accept':
                 app.action_accept()
-                return request.redirect('/campus/company?msg=Candidate+accepted')
+                return request.redirect('/campus/company?tab=candidates&msg=Candidate+accepted')
             elif action_type == 'done':
                 app.action_mark_done()
-                return request.redirect('/campus/company?msg=Job+marked+completed+and+points+awarded+to+student')
+                return request.redirect('/campus/company?tab=candidates&msg=Job+marked+completed+and+points+awarded+to+student')
             elif action_type == 'reject':
                 app.action_reject()
-                return request.redirect('/campus/company?msg=Candidate+rejected')
-            return request.redirect('/campus/company')
+                return request.redirect('/campus/company?tab=candidates&msg=Candidate+rejected')
+            return request.redirect('/campus/company?tab=candidates')
         except Exception as e:
             return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 
