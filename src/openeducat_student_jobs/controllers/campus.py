@@ -328,6 +328,9 @@ class CampusHubController(Website):
                 ('student_id', '=', student.id),
             ])
             reward_orders = student.reward_order_ids
+            redeemed_reward_ids = set(
+                reward_orders.filtered(lambda o: o.state != 'cancelled').mapped('reward_id').ids
+            )
         else:
             matching_jobs = Job.browse()
             job_conflicts = {}
@@ -337,6 +340,7 @@ class CampusHubController(Website):
             problems = Problem.browse()
             exam_results = request.env['op.result.line'].browse()
             reward_orders = request.env['op.campus.reward.order'].browse()
+            redeemed_reward_ids = set()
 
         return request.render('openeducat_student_jobs.campus_profile_page', {
             'active_nav': 'profile',
@@ -350,6 +354,7 @@ class CampusHubController(Website):
             'problems': problems,
             'rewards': Reward.search([('active', '=', True)]),
             'reward_orders': reward_orders,
+            'redeemed_reward_ids': redeemed_reward_ids,
             'week_days': week_days,
             'sessions_by_day': sessions_by_day,
             'exam_results': exam_results,

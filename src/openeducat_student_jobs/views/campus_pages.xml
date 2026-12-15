@@ -285,6 +285,10 @@
                                 <span><i class="fa fa-shopping-bag me-2"/>Reward Store</span>
                                 <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(rewards)"/></span>
                             </a>
+                            <a href="/campus/profile?tab=benefits" t-attf-class="nav-link #{tab == 'benefits' and 'active' or ''}">
+                                <span><i class="fa fa-gift me-2"/>My Benefits</span>
+                                <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(reward_orders)"/></span>
+                            </a>
                             <a href="/campus/profile?tab=timetable" t-attf-class="nav-link #{tab == 'timetable' and 'active' or ''}">
                                 <span><i class="fa fa-calendar me-2"/>Timetable</span>
                             </a>
@@ -471,39 +475,69 @@
                                                 <p class="small text-muted mb-3"><t t-esc="rwd.description or ''"/></p>
                                                 <div class="mt-auto d-flex justify-content-between align-items-center">
                                                     <small class="text-muted">Stock: <t t-esc="rwd.stock_qty"/></small>
-                                                    <form action="/campus/store/redeem" method="post">
-                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                        <input type="hidden" name="reward_id" t-att-value="rwd.id"/>
-                                                        <button type="submit" class="btn-eduzin-dark btn-sm"
-                                                                t-att-disabled="rwd.stock_qty &lt;= 0 or student.campus_points &lt; rwd.points_cost">
-                                                            Redeem
-                                                        </button>
-                                                    </form>
+                                                    <t t-if="rwd.id in redeemed_reward_ids">
+                                                        <span class="btn btn-success btn-sm disabled">
+                                                            <i class="fa fa-check me-1"/>Redeemed
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <form action="/campus/store/redeem" method="post">
+                                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                            <input type="hidden" name="reward_id" t-att-value="rwd.id"/>
+                                                            <button type="submit" class="btn btn-primary btn-sm"
+                                                                    t-att-disabled="rwd.stock_qty &lt;= 0 or student.campus_points &lt; rwd.points_cost">
+                                                                Redeem
+                                                            </button>
+                                                        </form>
+                                                    </t>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </t>
                             </div>
+                        </t>
 
-                            <t t-if="reward_orders">
-                                <div class="enpo-glass-card p-4">
-                                    <h5 class="fw-bold mb-3">My Redemptions</h5>
-                                    <table class="table table-sm align-middle mb-0">
-                                        <thead>
-                                            <tr><th>Ref</th><th>Reward</th><th>Points</th><th>Status</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            <t t-foreach="reward_orders" t-as="r_order">
-                                                <tr>
-                                                    <td class="fw-semibold"><t t-esc="r_order.reference"/></td>
-                                                    <td><t t-esc="r_order.reward_id.name"/></td>
-                                                    <td><t t-esc="r_order.points_spent"/> pts</td>
-                                                    <td><span class="badge bg-warning text-dark"><t t-esc="r_order.state"/></span></td>
-                                                </tr>
-                                            </t>
-                                        </tbody>
-                                    </table>
+                        <!-- TAB: MY REDEEMED BENEFITS -->
+                        <t t-if="tab == 'benefits'">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h3 class="h4 fw-bold mb-1">My Redeemed Benefits</h3>
+                                    <p class="text-muted small mb-0">Rewards you have claimed with your Campus Points.</p>
+                                </div>
+                                <a href="/campus/profile?tab=store" class="btn btn-sm btn-outline-secondary">
+                                    Back to Store
+                                </a>
+                            </div>
+                            <t t-if="not reward_orders">
+                                <div class="enpo-glass-card p-4 text-muted">
+                                    You haven't redeemed any benefits yet. Visit the <a href="/campus/profile?tab=store">Reward Store</a> to spend your points!
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="row g-3">
+                                    <t t-foreach="reward_orders" t-as="r_order">
+                                        <div class="col-md-6">
+                                            <div class="enpo-glass-card p-3 d-flex gap-3 align-items-center">
+                                                <t t-if="r_order.reward_id.image_1920">
+                                                    <img t-att-src="image_data_uri(r_order.reward_id.image_1920)" t-att-alt="r_order.reward_id.name"
+                                                         class="rounded-3 object-fit-cover flex-shrink-0" style="width: 72px; height: 72px;"/>
+                                                </t>
+                                                <t t-elif="r_order.reward_id.image_url">
+                                                    <img t-att-src="r_order.reward_id.image_url" t-att-alt="r_order.reward_id.name"
+                                                         class="rounded-3 object-fit-cover flex-shrink-0" style="width: 72px; height: 72px;"/>
+                                                </t>
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <span class="small text-muted fw-semibold"><t t-esc="r_order.reference"/></span>
+                                                        <span class="badge bg-success"><t t-esc="r_order.state"/></span>
+                                                    </div>
+                                                    <div class="fw-bold"><t t-esc="r_order.reward_id.name"/></div>
+                                                    <div class="small text-muted">Spent: <t t-esc="r_order.points_spent"/> pts</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
                                 </div>
                             </t>
                         </t>
