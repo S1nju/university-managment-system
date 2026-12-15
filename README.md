@@ -50,3 +50,25 @@ docker restart openeducat-odoo
 # Run automated tests
 docker exec -it openeducat-odoo odoo -i openeducat_core,openeducat_student_election,openeducat_student_jobs -d test_db --test-enable --stop-after-init
 ```
+
+
+## Telegram AI Agent (Ollama `gemma4-7b`)
+
+A local AI Student Companion running on **Telegram** and powered by **Ollama (`gemma4-7b`)**, connected to Odoo via [docs/ai_agent_api.md](docs/ai_agent_api.md):
+
+- **Files**: [agent/bot.py](agent/bot.py), [agent/requirements.txt](agent/requirements.txt), [agent/README.md](agent/README.md).
+- **Flow**: Send `/start` → enter your University Student ID (`student_numeric_id`) → receive the list of all 12 capabilities (profile & points, timetable, grades, matching side jobs, apply to jobs, elections & voting, store & rewards, problem reporting) → chat naturally or reply with list numbers (`1`, `3`, etc.).
+
+### Quick Start
+```bash
+ollama pull gemma4-7b
+pip install -r agent/requirements.txt
+export TELEGRAM_BOT_TOKEN="your-telegram-bot-token"
+python3 agent/bot.py
+```
+
+### Screenshots
+![Telegram AI Agent - Screenshot 1](docs/screenshots/screenshot_2026-12-16_00-18-52.png)
+![Telegram AI Agent - Screenshot 2](docs/screenshots/screenshot_2026-12-16_00-19-20.png)
+![Telegram AI Agent - Screenshot 3](docs/screenshots/screenshot_2026-12-16_00-19-42.png)
+![Telegram AI Agent - Screenshot 4](docs/screenshots/screenshot_2026-12-16_00-19-50.png)
