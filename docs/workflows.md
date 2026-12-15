@@ -10,8 +10,6 @@ Presents the **National Polytechnic School of Oran — Maurice Audin (ENPO)**, i
 
 ![ENPO Oran Landing Hero](screenshots/01_landing_hero.png)
 
-![ENPO Oran Map Location](screenshots/02_landing_map.png)
-
 ---
 
 ## 2. LinkedIn-Style Side Jobs Board (`/campus/jobs`)
