@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Company Rules -->
+    <record id="rule_op_partner_company_admin" model="ir.rule">
+        <field name="name">Partner Company: Admin All</field>
+        <field name="model_id" ref="model_op_partner_company"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_op_partner_company_users" model="ir.rule">
+        <field name="name">Partner Company: Read Validated or Own</field>
+        <field name="model_id" ref="model_op_partner_company"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('state', '=', 'validated'), ('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Job Rules -->
+    <record id="rule_op_student_job_admin" model="ir.rule">
+        <field name="name">Student Job: Admin All</field>
+        <field name="model_id" ref="model_op_student_job"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_op_student_job_users" model="ir.rule">
+        <field name="name">Student Job: Approved or Own Company</field>
+        <field name="model_id" ref="model_op_student_job"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('state', '=', 'approved'), ('company_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Application Rules -->
+    <record id="rule_op_student_job_application_admin" model="ir.rule">
+        <field name="name">Job Application: Admin All</field>
+        <field name="model_id" ref="model_op_student_job_application"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_op_student_job_application_users" model="ir.rule">
+        <field name="name">Job Application: Student Own or Company Own</field>
+        <field name="model_id" ref="model_op_student_job_application"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('student_id.user_id', '=', user.id), ('job_id.company_id.user_id', '=', user.id)]</field>
+    </record>
+</odoo>

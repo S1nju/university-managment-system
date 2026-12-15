@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_job_list" model="ir.ui.view">
+        <field name="name">op.student.job.list</field>
+        <field name="model">op.student.job</field>
+        <field name="arch" type="xml">
+            <list string="Student Side Jobs">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="schedule_type"/>
+                <field name="time_slot"/>
+                <field name="target_profile_ids" widget="many2many_tags"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="course_ids" widget="many2many_tags"/>
+                <field name="application_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'submitted'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_op_student_job_form" model="ir.ui.view">
+        <field name="name">op.student.job.form</field>
+        <field name="model">op.student.job</field>
+        <field name="arch" type="xml">
+            <form string="Student Side Job">
+                <header>
+                    <button name="action_submit" string="Submit for University Approval" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve &amp; Publish" type="object"
+                            class="oe_highlight" invisible="state != 'submitted'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'submitted'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_close" string="Close Job" type="object"
+                            invisible="state != 'approved'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('rejected', 'closed')"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Reference</span>
+                        <h1>
+                            <field name="reference"/>
+                        </h1>
+                        <h2>
+                            <field name="name" placeholder="e.g. Part-Time Python Tutor / Junior Web Dev"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group string="Job &amp; Schedule">
+                            <field name="company_id" domain="[('state', '=', 'validated')]"/>
+                            <field name="schedule_type"/>
+                            <field name="time_slot"/>
+                            <field name="hours_per_week"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="location"/>
+                            <field name="compensation"/>
+                        </group>
+                        <group string="University Targeting &amp; Validation">
+                            <field name="target_profile_ids" widget="many2many_tags"/>
+                            <field name="department_ids" widget="many2many_tags"
+                                   groups="openeducat_core.group_op_back_office_admin"/>
+                            <field name="course_ids" widget="many2many_tags"
+                                   groups="openeducat_core.group_op_back_office_admin"/>
+                            <field name="validated_by_id" invisible="not validated_by_id"/>
+                            <field name="validated_date" invisible="not validated_date"/>
+                            <field name="admin_note"
+                                   groups="openeducat_core.group_op_back_office_admin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Job Description">
+                            <field name="description"/>
+                        </page>
+                        <page name="applications" string="Student Applications">
+                            <field name="application_ids">
+                                <list>
+                                    <field name="student_id"/>
+                                    <field name="motivation"/>
+                                    <field name="state" widget="badge"/>
+                                    <button name="action_shortlist" string="Shortlist" type="object"
+                                            invisible="state != 'submitted'"/>
+                                    <button name="action_accept" string="Accept" type="object"
+                                            class="btn-success" invisible="state not in ('submitted', 'shortlisted')"/>
+                                    <button name="action_reject" string="Reject" type="object"
+                                            invisible="state in ('accepted', 'rejected')"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_op_student_job_search" model="ir.ui.view">
+        <field name="name">op.student.job.search</field>
+        <field name="model">op.student.job</field>
+        <field name="arch" type="xml">
+            <search string="Search Jobs">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="department_ids"/>
+                <field name="course_ids"/>
+                <filter string="Pending Approval" name="submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Published" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                    <filter string="Schedule Type" name="group_schedule" context="{'group_by': 'schedule_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="act_open_op_student_job_view" model="ir.actions.act_window">
+        <field name="name">Student Side Jobs</field>
+        <field name="res_model">op.student.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_op_student_job_search"/>
+    </record>
+
+    <record id="act_open_op_student_job_application_view" model="ir.actions.act_window">
+        <field name="name">Job Applications</field>
+        <field name="res_model">op.student.job.application</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

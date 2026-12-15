@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_op_partner_company_admin,op.partner.company.admin,model_op_partner_company,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_partner_company_faculty,op.partner.company.faculty,model_op_partner_company,openeducat_core.group_op_faculty,1,0,0,0
+access_op_partner_company_user,op.partner.company.user,model_op_partner_company,base.group_user,1,1,1,0
+access_op_partner_company_portal,op.partner.company.portal,model_op_partner_company,base.group_portal,1,1,1,0
+access_op_student_job_profile_admin,op.student.job.profile.admin,model_op_student_job_profile,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_job_profile_user,op.student.job.profile.user,model_op_student_job_profile,base.group_user,1,0,0,0
+access_op_student_job_profile_portal,op.student.job.profile.portal,model_op_student_job_profile,base.group_portal,1,0,0,0
+access_op_student_job_admin,op.student.job.admin,model_op_student_job,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_job_faculty,op.student.job.faculty,model_op_student_job,openeducat_core.group_op_faculty,1,0,0,0
+access_op_student_job_user,op.student.job.user,model_op_student_job,base.group_user,1,1,1,0
+access_op_student_job_portal,op.student.job.portal,model_op_student_job,base.group_portal,1,1,1,0
+access_op_student_job_application_admin,op.student.job.application.admin,model_op_student_job_application,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_student_job_application_user,op.student.job.application.user,model_op_student_job_application,base.group_user,1,1,1,0
+access_op_student_job_application_portal,op.student.job.application.portal,model_op_student_job_application,base.group_portal,1,1,1,0

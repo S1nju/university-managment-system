@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_partner_company_list" model="ir.ui.view">
+        <field name="name">op.partner.company.list</field>
+        <field name="model">op.partner.company</field>
+        <field name="arch" type="xml">
+            <list string="Partner Companies">
+                <field name="name"/>
+                <field name="industry"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="job_count"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-success="state == 'validated'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_op_partner_company_form" model="ir.ui.view">
+        <field name="name">op.partner.company.form</field>
+        <field name="model">op.partner.company</field>
+        <field name="arch" type="xml">
+            <form string="Partner Company">
+                <header>
+                    <button name="action_validate" string="Validate Company" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'draft'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <button name="action_reset_draft" string="Reset to Pending" type="object"
+                            invisible="state == 'draft'"
+                            groups="openeducat_core.group_op_back_office_admin"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Company Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="industry"/>
+                            <field name="registration_number"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="website"/>
+                            <field name="user_id"/>
+                            <field name="validated_by_id" invisible="not validated_by_id"/>
+                            <field name="validated_date" invisible="not validated_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="about" string="Company Profile">
+                            <group>
+                                <field name="address"/>
+                                <field name="description"/>
+                            </group>
+                        </page>
+                        <page name="jobs" string="Posted Side Jobs">
+                            <field name="job_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="schedule_type"/>
+                                    <field name="time_slot"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_op_partner_company_search" model="ir.ui.view">
+        <field name="name">op.partner.company.search</field>
+        <field name="model">op.partner.company</field>
+        <field name="arch" type="xml">
+            <search string="Search Companies">
+                <field name="name"/>
+                <field name="industry"/>
+                <filter string="Pending Validation" name="pending" domain="[('state', '=', 'draft')]"/>
+                <filter string="Validated" name="validated" domain="[('state', '=', 'validated')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="act_open_op_partner_company_view" model="ir.actions.act_window">
+        <field name="name">Partner Companies</field>
+        <field name="res_model">op.partner.company</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_op_partner_company_search"/>
+    </record>
+</odoo>

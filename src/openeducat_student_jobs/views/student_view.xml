@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_form_jobs" model="ir.ui.view">
+        <field name="name">op.student.form.jobs</field>
+        <field name="model">op.student</field>
+        <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_matching_jobs" type="object"
+                        class="oe_stat_button" icon="fa-briefcase">
+                    <field name="matching_job_count" widget="statinfo" string="Side Jobs"/>
+                </button>
+                <button name="action_open_campus_hub" type="object"
+                        class="oe_stat_button" icon="fa-university"
+                        string="Campus Hub"/>
+            </div>
+
+            <notebook position="inside">
+                <page name="student_jobs" string="Side Jobs &amp; Applications">
+                    <group string="Recommended Side Jobs (Filtered by Your Department &amp; Specialty)"/>
+                    <field name="matching_job_ids" readonly="1">
+                        <list>
+                            <field name="reference"/>
+                            <field name="name"/>
+                            <field name="company_id"/>
+                            <field name="schedule_type"/>
+                            <field name="time_slot"/>
+                            <field name="compensation"/>
+                        </list>
+                    </field>
+
+                    <group string="My Job Applications"/>
+                    <field name="job_application_ids">
+                        <list editable="bottom">
+                            <field name="job_id"/>
+                            <field name="company_id"/>
+                            <field name="motivation"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

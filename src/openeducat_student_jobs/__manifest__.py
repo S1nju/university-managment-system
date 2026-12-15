@@ -1,0 +1,25 @@
+{
+    'name': 'OpenEduCat University Student Jobs & Campus Hub',
+    'version': '18.0.1.0.0',
+    'license': 'LGPL-3',
+    'category': 'Education',
+    'summary': 'Validated partner companies, side jobs filtered by department/specialty, and unified Campus Hub landing page',
+    'author': 'Mahara / OpenEduCat Custom',
+    'depends': ['openeducat_core', 'openeducat_student_election', 'website', 'mail'],
+    'data': [
+        'security/job_security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
+        'views/company_view.xml',
+        'views/job_view.xml',
+        'views/student_view.xml',
+        'views/campus_templates.xml',
+        'menu/job_menu.xml',
+    ],
+    'demo': [
+        'demo/job_demo.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

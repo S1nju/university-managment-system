@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Target Profiles -->
+        <record id="job_profile_dev" model="op.student.job.profile">
+            <field name="name">Software Developer</field>
+            <field name="color">1</field>
+        </record>
+        <record id="job_profile_data" model="op.student.job.profile">
+            <field name="name">Data Analyst</field>
+            <field name="color">2</field>
+        </record>
+        <record id="job_profile_tutor" model="op.student.job.profile">
+            <field name="name">Academic Tutor</field>
+            <field name="color">3</field>
+        </record>
+        <record id="job_profile_design" model="op.student.job.profile">
+            <field name="name">UI/UX Designer</field>
+            <field name="color">4</field>
+        </record>
+
+        <!-- Partner Companies -->
+        <record id="demo_company_tech" model="op.partner.company">
+            <field name="name">Atlas Tech Solutions</field>
+            <field name="industry">Software &amp; AI</field>
+            <field name="registration_number">RC-2026-00412</field>
+            <field name="email">hr@atlastech.example.com</field>
+            <field name="phone">+213 555 010 200</field>
+            <field name="website">https://atlastech.example.com</field>
+            <field name="address">Cyberparc, Sidi Abdellah</field>
+            <field name="description">Building cloud and AI products with university talent.</field>
+            <field name="state">validated</field>
+        </record>
+
+        <record id="demo_company_pending" model="op.partner.company">
+            <field name="name">Nova Digital Agency</field>
+            <field name="industry">Digital Marketing</field>
+            <field name="registration_number">RC-2026-00881</field>
+            <field name="email">jobs@novadigital.example.com</field>
+            <field name="phone">+213 555 019 300</field>
+            <field name="description">Creative agency looking for student part-time designers.</field>
+            <field name="state">draft</field>
+        </record>
+
+        <!-- Approved & Filtered Side Jobs -->
+        <record id="demo_job_python" model="op.student.job">
+            <field name="name">Part-Time Python &amp; Odoo Assistant</field>
+            <field name="company_id" ref="demo_company_tech"/>
+            <field name="description">Assist our engineering team with Python scripts, automated testing, and data pipelines. Great fit alongside university classes.</field>
+            <field name="schedule_type">part_time</field>
+            <field name="time_slot">Mon &amp; Wed 14:00 - 18:00 (Flexible around exams)</field>
+            <field name="hours_per_week">12</field>
+            <field name="location">Hybrid / Remote</field>
+            <field name="compensation">2,000 DZD / hour</field>
+            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
+            <field name="department_ids" eval="[(6, 0, [ref('openeducat_core.op_department_1')])]"/>
+            <field name="course_ids" eval="[(6, 0, [ref('openeducat_core.op_course_1')])]"/>
+            <field name="state">approved</field>
+        </record>
+
+        <record id="demo_job_weekend_tutor" model="op.student.job">
+            <field name="name">Weekend Coding Bootcamp Mentor</field>
+            <field name="company_id" ref="demo_company_tech"/>
+            <field name="description">Help beginner students with C and Python fundamentals during weekend workshops.</field>
+            <field name="schedule_type">weekend</field>
+            <field name="time_slot">Saturdays 09:00 - 13:00</field>
+            <field name="hours_per_week">4</field>
+            <field name="location">On-site Campus Hub</field>
+            <field name="compensation">15,000 DZD / month</field>
+            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_tutor'), ref('job_profile_dev')])]"/>
+            <field name="department_ids" eval="[(6, 0, [ref('openeducat_core.op_department_1')])]"/>
+            <field name="state">approved</field>
+        </record>
+
+        <record id="demo_job_pending" model="op.student.job">
+            <field name="name">Evening Data Labeling &amp; QA</field>
+            <field name="company_id" ref="demo_company_tech"/>
+            <field name="description">Remote evening work reviewing datasets and writing QA reports.</field>
+            <field name="schedule_type">evening</field>
+            <field name="time_slot">Evenings 18:00 - 20:00</field>
+            <field name="hours_per_week">10</field>
+            <field name="location">Remote</field>
+            <field name="compensation">1,500 DZD / hour</field>
+            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_data')])]"/>
+            <field name="state">submitted</field>
+        </record>
+    </data>
+</odoo>
