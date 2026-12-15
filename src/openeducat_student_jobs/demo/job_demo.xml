@@ -59,10 +59,14 @@
             <field name="company_id" ref="demo_company_tech"/>
             <field name="description">Join our Oran AI squad to build LLM evaluation pipelines and FastAPI microservices. Schedule adapts around ENPO exam weeks.</field>
             <field name="schedule_type">part_time</field>
+            <field name="work_day">Monday</field>
+            <field name="start_hour">14.0</field>
+            <field name="end_hour">18.0</field>
             <field name="time_slot">Mon &amp; Wed 14:00 - 18:00 (Flexible)</field>
             <field name="hours_per_week">12</field>
             <field name="location">Es-Senia / Remote</field>
             <field name="compensation">2,200 DZD / hour</field>
+            <field name="points_reward">250</field>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
             <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
             <field name="course_ids" eval="[(6, 0, [ref('enpo_course_ia')])]"/>
@@ -74,10 +78,14 @@
             <field name="company_id" ref="demo_company_tech"/>
             <field name="description">Monitor SIEM alerts, audit firewall rules, and assist with penetration testing reports every weekend.</field>
             <field name="schedule_type">weekend</field>
+            <field name="work_day">Saturday</field>
+            <field name="start_hour">9.0</field>
+            <field name="end_hour">15.0</field>
             <field name="time_slot">Saturdays 09:00 - 15:00</field>
             <field name="hours_per_week">6</field>
             <field name="location">Hybrid — Oran</field>
             <field name="compensation">25,000 DZD / month</field>
+            <field name="points_reward">200</field>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
             <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
             <field name="course_ids" eval="[(6, 0, [ref('enpo_course_sec'), ref('enpo_course_ia')])]"/>
@@ -110,6 +118,39 @@
             <field name="compensation">1,500 DZD / hour</field>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_data')])]"/>
             <field name="state">submitted</field>
+        </record>
+
+        <!-- ENPO University Reward Store Items -->
+        <record id="reward_old_pc" model="op.campus.reward">
+            <field name="name">Refurbished Dell Latitude E7470 (i5 / 8GB / 256GB SSD)</field>
+            <field name="category">equipment</field>
+            <field name="points_cost">500</field>
+            <field name="stock_qty">4</field>
+            <field name="description">Refurbished university lab laptop ready for coding, Linux, and engineering projects.</field>
+        </record>
+
+        <record id="reward_exam_bonus" model="op.campus.reward">
+            <field name="name">+1 Bonus Point on Midterm Exam</field>
+            <field name="category">academic</field>
+            <field name="points_cost">200</field>
+            <field name="stock_qty">25</field>
+            <field name="description">Redeemable once per semester for +1 bonus point on an eligible continuous assessment or midterm.</field>
+        </record>
+
+        <record id="reward_gpu_pass" model="op.campus.reward">
+            <field name="name">24/7 ENPO GPU &amp; AI Lab Access Pass</field>
+            <field name="category">campus</field>
+            <field name="points_cost">150</field>
+            <field name="stock_qty">15</field>
+            <field name="description">Priority reservation for ENPO Oran AI compute workstations for 1 semester.</field>
+        </record>
+
+        <record id="reward_enpo_hoodie" model="op.campus.reward">
+            <field name="name">ENPO Navy &amp; Gold Engineering Hoodie</field>
+            <field name="category">merch</field>
+            <field name="points_cost">120</field>
+            <field name="stock_qty">30</field>
+            <field name="description">Official École Nationale Polytechnique d'Oran embroidered hoodie.</field>
         </record>
     </data>
 </odoo>

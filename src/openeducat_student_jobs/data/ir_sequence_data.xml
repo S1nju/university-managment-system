@@ -8,5 +8,12 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
+        <record id="seq_op_campus_reward_order" model="ir.sequence">
+            <field name="name">Campus Reward Order Sequence</field>
+            <field name="code">op.campus.reward.order</field>
+            <field name="prefix">RWD/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

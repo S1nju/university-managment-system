@@ -5,7 +5,14 @@
     'category': 'Education',
     'summary': 'Validated partner companies, side jobs filtered by department/specialty, and unified Campus Hub landing page',
     'author': 'Mahara / OpenEduCat Custom',
-    'depends': ['openeducat_core', 'openeducat_student_election', 'website', 'mail'],
+    'depends': [
+        'openeducat_core',
+        'openeducat_student_election',
+        'openeducat_timetable',
+        'openeducat_exam',
+        'website',
+        'mail',
+    ],
     'data': [
         'security/job_security.xml',
         'security/ir.model.access.csv',
@@ -13,6 +20,7 @@
         'data/website_menu.xml',
         'views/company_view.xml',
         'views/job_view.xml',
+        'views/reward_view.xml',
         'views/student_view.xml',
         'views/campus_layout.xml',
         'views/campus_landing.xml',

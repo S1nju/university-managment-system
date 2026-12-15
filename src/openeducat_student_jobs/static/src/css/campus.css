@@ -180,16 +180,41 @@
     flex-shrink: 0;
 }
 
-/* Student Dashboard Sidebar */
-.enpo-sidebar {
-    background: var(--enpo-navy);
-    color: #fff;
-    border-radius: 18px;
-    padding: 1.5rem;
-    box-shadow: 0 20px 40px rgba(13, 43, 82, 0.14);
+/* Student Dashboard Full-Page & Full-Height Sidebar */
+.enpo-portal-shell {
+    display: flex;
+    min-height: calc(100vh - 58px);
+    width: 100%;
 }
 
-.enpo-sidebar .nav-link {
+.enpo-sidebar-full {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--enpo-navy);
+    color: #fff;
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.enpo-portal-main {
+    flex-grow: 1;
+    padding: 2rem;
+    background: var(--eduzin-cream);
+    min-width: 0;
+}
+
+@media (max-width: 991.98px) {
+    .enpo-portal-shell {
+        flex-direction: column;
+    }
+    .enpo-sidebar-full {
+        width: 100%;
+        min-height: auto;
+    }
+}
+
+.enpo-sidebar-full .nav-link {
     color: rgba(255, 255, 255, 0.78);
     font-weight: 600;
     font-size: 0.92rem;
@@ -201,15 +226,31 @@
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.enpo-sidebar .nav-link:hover {
+.enpo-sidebar-full .nav-link:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
 }
 
-.enpo-sidebar .nav-link.active {
+.enpo-sidebar-full .nav-link.active {
     background: var(--enpo-yellow);
     color: var(--enpo-navy);
     font-weight: 700;
+}
+
+.enpo-calendar-col {
+    background: #fff;
+    border: 1px solid var(--enpo-border);
+    border-radius: 14px;
+    padding: 0.85rem;
+    min-height: 240px;
+}
+
+.enpo-calendar-event {
+    background: #EFF6FF;
+    border-left: 4px solid var(--enpo-navy);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.6rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

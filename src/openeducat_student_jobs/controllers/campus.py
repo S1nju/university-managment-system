@@ -76,12 +76,17 @@ class CampusHubController(Website):
         if selected_job and selected_job not in jobs:
             selected_job = jobs[:1]
 
+        job_conflicts = {
+            j.id: j.check_timetable_conflict(student) for j in jobs
+        } if student else {}
+
         return request.render('openeducat_student_jobs.campus_jobs_page', {
             'active_nav': 'jobs',
             'student': student,
             'jobs': jobs,
             'selected_job': selected_job,
             'applied_job_ids': applied_job_ids,
+            'job_conflicts': job_conflicts,
             'departments': Department.search([]),
             'filter_dept_id': int(dept_id) if dept_id and str(dept_id).isdigit() else 0,
             'filter_schedule': schedule or '',
@@ -246,16 +251,37 @@ class CampusHubController(Website):
         except Exception as e:
             return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 
+    @http.route(['/campus/store/redeem'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_store_redeem(self, reward_id=None, **kwargs):
+        student = self._get_current_student()
+        if not student:
+            return request.redirect('/campus/profile?tab=store&err=No+student+profile+linked')
+        try:
+            reward = request.env['op.campus.reward'].sudo().browse(int(reward_id))
+            request.env['op.campus.reward.order'].sudo().create({
+                'student_id': student.id,
+                'reward_id': reward.id,
+                'points_spent': reward.points_cost,
+            })
+            return request.redirect('/campus/profile?tab=store&msg=Reward+redeemed+successfully')
+        except Exception as e:
+            return request.redirect(f'/campus/profile?tab=store&err={quote_plus(str(e))}')
+
     @http.route(['/campus/profile'], type='http', auth='user', website=True)
     def campus_profile(self, tab='overview', msg=None, err=None, **kwargs):
         student = self._get_current_student()
         Job = request.env['op.student.job'].sudo()
         Election = request.env['op.student.election'].sudo()
         Problem = request.env['op.student.problem'].sudo()
+        Reward = request.env['op.campus.reward'].sudo()
+
+        week_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+        sessions_by_day = {d: [] for d in week_days}
 
         if student:
             matching_jobs = Job.search([('state', '=', 'approved')]).filtered(
                 lambda j: j.is_job_matching_student(student))
+            job_conflicts = {j.id: j.check_timetable_conflict(student) for j in matching_jobs}
             applied_job_ids = set(student.job_application_ids.mapped('job_id').ids)
             active_elections = Election.search([('state', '=', 'active')]).filtered(
                 lambda e: e.is_student_eligible(student))
@@ -270,22 +296,45 @@ class CampusHubController(Website):
                 ('promo_head_ids', 'in', [student.id]),
                 ('school_head_ids', 'in', [student.id]),
             ])
+            running_batches = student.course_detail_ids.filtered(
+                lambda c: c.state == 'running' and c.batch_id
+            ).mapped('batch_id')
+            sessions = request.env['op.session'].sudo().search([
+                ('batch_id', 'in', running_batches.ids),
+                ('state', '!=', 'cancel'),
+            ], order='start_datetime asc') if running_batches else request.env['op.session'].browse()
+            for s in sessions:
+                if s.type in sessions_by_day:
+                    sessions_by_day[s.type].append(s)
+            exam_results = request.env['op.result.line'].sudo().search([
+                ('student_id', '=', student.id),
+            ])
+            reward_orders = student.reward_order_ids
         else:
             matching_jobs = Job.browse()
+            job_conflicts = {}
             applied_job_ids = set()
             active_elections = Election.browse()
             voted_election_ids = set()
             problems = Problem.browse()
+            exam_results = request.env['op.result.line'].browse()
+            reward_orders = request.env['op.campus.reward.order'].browse()
 
         return request.render('openeducat_student_jobs.campus_profile_page', {
             'active_nav': 'profile',
             'tab': tab,
             'student': student,
             'matching_jobs': matching_jobs,
+            'job_conflicts': job_conflicts,
             'applied_job_ids': applied_job_ids,
             'active_elections': active_elections,
             'voted_election_ids': voted_election_ids,
             'problems': problems,
+            'rewards': Reward.search([('active', '=', True)]),
+            'reward_orders': reward_orders,
+            'week_days': week_days,
+            'sessions_by_day': sessions_by_day,
+            'exam_results': exam_results,
             'msg': msg,
             'err': err,
         })

@@ -43,6 +43,18 @@ class OpStudentJob(models.Model):
     end_date = fields.Date(string='End Date')
     location = fields.Char(string='Location / Remote', default='On-site / Hybrid')
     compensation = fields.Char(string='Compensation / Stipend')
+    points_reward = fields.Integer(string='Campus Points Reward', default=150)
+    work_day = fields.Selection([
+        ('Monday', 'Monday'),
+        ('Tuesday', 'Tuesday'),
+        ('Wednesday', 'Wednesday'),
+        ('Thursday', 'Thursday'),
+        ('Friday', 'Friday'),
+        ('Saturday', 'Saturday'),
+        ('Sunday', 'Sunday'),
+    ], string='Primary Work Day')
+    start_hour = fields.Float(string='Start Hour (24h)', default=14.0)
+    end_hour = fields.Float(string='End Hour (24h)', default=18.0)
 
     target_profile_ids = fields.Many2many(
         'op.student.job.profile', string='Target Student Profiles')
@@ -129,6 +141,38 @@ class OpStudentJob(models.Model):
         if self.department_ids and (student_depts & self.department_ids):
             return True
         return False
+
+    def check_timetable_conflict(self, student):
+        """Return a list of conflicting op.session descriptions if job schedule overlaps student's timetable."""
+        self.ensure_one()
+        if not student or not self.work_day or not self.end_hour:
+            return []
+        running_batches = student.course_detail_ids.filtered(
+            lambda c: c.state == 'running' and c.batch_id
+        ).mapped('batch_id')
+        if not running_batches:
+            return []
+        sessions = self.env['op.session'].sudo().search([
+            ('batch_id', 'in', running_batches.ids),
+            ('state', '!=', 'cancel'),
+            ('type', '=', self.work_day),
+        ])
+        conflicts = []
+        for sess in sessions:
+            if not sess.start_datetime or not sess.end_datetime:
+                continue
+            s_start = sess.start_datetime.hour + sess.start_datetime.minute / 60.0
+            s_end = sess.end_datetime.hour + sess.end_datetime.minute / 60.0
+            if self.start_hour < s_end and self.end_hour > s_start:
+                conflicts.append(
+                    '%s %02d:%02d-%02d:%02d (%s)' % (
+                        self.work_day,
+                        sess.start_datetime.hour, sess.start_datetime.minute,
+                        sess.end_datetime.hour, sess.end_datetime.minute,
+                        sess.subject_id.name or sess.name,
+                    )
+                )
+        return conflicts
 
 
 class OpStudentJobApplication(models.Model):

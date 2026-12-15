@@ -83,6 +83,12 @@
                                                 <span class="badge bg-primary-subtle text-primary">
                                                     <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
                                                 </span>
+                                                <span class="badge" style="background: #F4B400; color: #0D2B52;">
+                                                    +<t t-esc="job.points_reward"/> pts
+                                                </span>
+                                                <t t-if="job_conflicts.get(job.id)">
+                                                    <span class="badge bg-danger">Timetable Conflict</span>
+                                                </t>
                                                 <t t-if="job.compensation">
                                                     <span class="badge bg-light text-dark border"><t t-esc="job.compensation"/></span>
                                                 </t>
@@ -138,6 +144,17 @@
 
                                 <h6 class="fw-bold">About the Role</h6>
                                 <p class="mb-3"><t t-esc="selected_job.description"/></p>
+
+                                <t t-if="job_conflicts.get(selected_job.id)">
+                                    <div class="alert alert-danger py-2 px-3 small mb-3">
+                                        <strong>&#9888; Timetable Conflict Warning:</strong> This job's schedule overlaps with your ENPO classes:
+                                        <ul class="mb-0 mt-1">
+                                            <t t-foreach="job_conflicts.get(selected_job.id)" t-as="c">
+                                                <li><t t-esc="c"/></li>
+                                            </t>
+                                        </ul>
+                                    </div>
+                                </t>
 
                                 <t t-if="selected_job.target_profile_ids">
                                     <h6 class="fw-bold">Target Student Profiles</h6>

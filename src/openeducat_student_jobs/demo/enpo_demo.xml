@@ -113,6 +113,89 @@
             <field name="representative_level">class</field>
             <field name="represented_batch_id" ref="enpo_batch_ia_a"/>
             <field name="represented_course_id" ref="enpo_course_ia"/>
+            <field name="bonus_points">350</field>
+        </record>
+
+        <!-- ENPO Timetable Sessions for ING-3 IA -->
+        <record id="enpo_session_mon" model="op.session">
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_1"/>
+            <field name="faculty_id" ref="openeducat_core.op_faculty_1"/>
+            <field name="start_datetime">2026-12-14 14:00:00</field>
+            <field name="end_datetime">2026-12-14 16:00:00</field>
+            <field name="state">confirm</field>
+        </record>
+        <record id="enpo_session_tue" model="op.session">
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_2"/>
+            <field name="faculty_id" ref="openeducat_core.op_faculty_2"/>
+            <field name="start_datetime">2026-12-15 09:00:00</field>
+            <field name="end_datetime">2026-12-15 11:00:00</field>
+            <field name="state">confirm</field>
+        </record>
+        <record id="enpo_session_wed" model="op.session">
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_3"/>
+            <field name="faculty_id" ref="openeducat_core.op_faculty_1"/>
+            <field name="start_datetime">2026-12-16 10:00:00</field>
+            <field name="end_datetime">2026-12-16 12:00:00</field>
+            <field name="state">confirm</field>
+        </record>
+        <record id="enpo_session_thu" model="op.session">
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_4"/>
+            <field name="faculty_id" ref="openeducat_core.op_faculty_3"/>
+            <field name="start_datetime">2026-12-17 14:00:00</field>
+            <field name="end_datetime">2026-12-17 16:00:00</field>
+            <field name="state">confirm</field>
+        </record>
+
+        <!-- ENPO Exam & Grades for student@openeducat.com -->
+        <record id="enpo_exam_session_1" model="op.exam.session">
+            <field name="name">ENPO Semester 1 Exams 2026</field>
+            <field name="exam_code">ENPO-S1-2026</field>
+            <field name="start_date">2026-12-01</field>
+            <field name="end_date">2026-12-20</field>
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="exam_type" ref="openeducat_exam.op_exam_type_1"/>
+            <field name="evaluation_type">normal</field>
+        </record>
+        <record id="enpo_exam_1" model="op.exam">
+            <field name="name">Algorithms &amp; AI Systems Midterm</field>
+            <field name="exam_code">ENPO-EX-AI1</field>
+            <field name="session_id" ref="enpo_exam_session_1"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_1"/>
+            <field name="start_time">2026-12-05 09:00:00</field>
+            <field name="end_time">2026-12-05 11:00:00</field>
+            <field name="total_marks">20</field>
+            <field name="min_marks">10</field>
+            <field name="state">done</field>
+        </record>
+        <record id="enpo_exam_2" model="op.exam">
+            <field name="name">Distributed Systems Midterm</field>
+            <field name="exam_code">ENPO-EX-DS1</field>
+            <field name="session_id" ref="enpo_exam_session_1"/>
+            <field name="subject_id" ref="openeducat_core.op_subject_2"/>
+            <field name="start_time">2026-12-07 09:00:00</field>
+            <field name="end_time">2026-12-07 11:00:00</field>
+            <field name="total_marks">20</field>
+            <field name="min_marks">10</field>
+            <field name="state">done</field>
+        </record>
+        <record id="enpo_result_1" model="op.result.line">
+            <field name="exam_id" ref="enpo_exam_1"/>
+            <field name="student_id" ref="openeducat_core.op_student_1"/>
+            <field name="marks">17</field>
+        </record>
+        <record id="enpo_result_2" model="op.result.line">
+            <field name="exam_id" ref="enpo_exam_2"/>
+            <field name="student_id" ref="openeducat_core.op_student_1"/>
+            <field name="marks">15</field>
         </record>
 
         <!-- ENPO Active Election -->

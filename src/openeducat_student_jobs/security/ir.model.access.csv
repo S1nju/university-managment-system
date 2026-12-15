@@ -13,3 +13,9 @@ access_op_student_job_portal,op.student.job.portal,model_op_student_job,base.gro
 access_op_student_job_application_admin,op.student.job.application.admin,model_op_student_job_application,openeducat_core.group_op_back_office_admin,1,1,1,1
 access_op_student_job_application_user,op.student.job.application.user,model_op_student_job_application,base.group_user,1,1,1,0
 access_op_student_job_application_portal,op.student.job.application.portal,model_op_student_job_application,base.group_portal,1,1,1,0
+access_op_campus_reward_admin,op.campus.reward.admin,model_op_campus_reward,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_campus_reward_user,op.campus.reward.user,model_op_campus_reward,base.group_user,1,0,0,0
+access_op_campus_reward_portal,op.campus.reward.portal,model_op_campus_reward,base.group_portal,1,0,0,0
+access_op_campus_reward_order_admin,op.campus.reward.order.admin,model_op_campus_reward_order,openeducat_core.group_op_back_office_admin,1,1,1,1
+access_op_campus_reward_order_user,op.campus.reward.order.user,model_op_campus_reward_order,base.group_user,1,1,1,0
+access_op_campus_reward_order_portal,op.campus.reward.order.portal,model_op_campus_reward_order,base.group_portal,1,1,1,0

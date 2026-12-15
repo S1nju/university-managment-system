@@ -13,6 +13,32 @@ class OpStudent(models.Model):
         'op.student.job.application', 'student_id', string='Job Applications')
     job_application_count = fields.Integer(
         string='Applications', compute='_compute_job_application_count')
+    bonus_points = fields.Integer(string='Bonus Campus Points', default=0)
+    reward_order_ids = fields.One2many(
+        'op.campus.reward.order', 'student_id', string='Reward Orders')
+    campus_points = fields.Integer(
+        string='Campus Points Balance', compute='_compute_campus_points')
+
+    @api.depends(
+        'bonus_points',
+        'job_application_ids.state',
+        'job_application_ids.job_id.points_reward',
+        'reward_order_ids.state',
+        'reward_order_ids.points_spent',
+    )
+    def _compute_campus_points(self):
+        for rec in self:
+            earned = sum(
+                app.job_id.points_reward
+                for app in rec.job_application_ids
+                if app.state == 'accepted'
+            )
+            spent = sum(
+                order.points_spent
+                for order in rec.reward_order_ids
+                if order.state != 'cancelled'
+            )
+            rec.campus_points = rec.bonus_points + earned - spent
 
     def _compute_matching_job_ids(self):
         approved_jobs = self.env['op.student.job'].search([('state', '=', 'approved')])
