@@ -140,6 +140,74 @@
                     </t>
                 </div>
             </section>
+
+            <!-- Where To Find Us (ENPO Oran Map Section) -->
+            <section class="enpo-findus-section py-5">
+                <div class="container py-3">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-6">
+                            <div class="text-uppercase fw-bold small mb-2" style="color: #F4B400; letter-spacing: 0.1em;">
+                                Our Campus
+                            </div>
+                            <h2 class="display-6 fw-bold mb-3" style="letter-spacing: -0.02em;">
+                                WHERE TO <span class="enpo-outline-text">FIND US</span>
+                            </h2>
+                            <p class="text-white-50 small mb-4">
+                                Visit École Nationale Polytechnique d'Oran — Maurice Audin, meet our departments, or explore student &amp; industry collaboration spaces.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-4 small mb-4 pb-3 border-bottom border-light border-opacity-10">
+                                <div><i class="fa fa-phone me-2" style="color: #F4B400;"/> +213 41 29 03 18</div>
+                                <div><i class="fa fa-envelope me-2" style="color: #F4B400;"/> contact@enp-oran.dz</div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-sm-6">
+                                    <div class="fw-bold mb-2">
+                                        <i class="fa fa-map-marker me-1" style="color: #F4B400;"/> Es-Senia Main Campus
+                                    </div>
+                                    <p class="small text-white-50 mb-2">
+                                        BP 1523 El M'naouer<br/>
+                                        31000 Oran, Algeria
+                                    </p>
+                                    <div class="text-uppercase fw-bold small text-white-50" style="font-size: 0.7rem;">Opening Hours</div>
+                                    <div class="small text-white-50 mb-3">Sun – Thu: 08:00 to 16:30</div>
+                                    <a href="https://maps.google.com/?q=35.6378,-0.6194" target="_blank"
+                                       class="btn btn-sm btn-outline-light rounded-0 px-3">
+                                        Get directions &#8594;
+                                    </a>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="fw-bold mb-2">
+                                        <i class="fa fa-map-marker me-1" style="color: #F4B400;"/> Research &amp; AI Labs
+                                    </div>
+                                    <p class="small text-white-50 mb-2">
+                                        Campus Maurice Audin<br/>
+                                        Es-Senia, Oran
+                                    </p>
+                                    <div class="text-uppercase fw-bold small text-white-50" style="font-size: 0.7rem;">Opening Hours</div>
+                                    <div class="small text-white-50 mb-3">Sun – Thu: 08:00 to 18:00</div>
+                                    <a href="https://maps.google.com/?q=35.6378,-0.6194" target="_blank"
+                                       class="btn btn-sm btn-outline-light rounded-0 px-3">
+                                        Get directions &#8594;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="enpo-map-wrap shadow-lg">
+                                <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-0.6350%2C35.6280%2C-0.6050%2C35.6480&amp;layer=mapnik&amp;marker=35.6378%2C-0.6194"
+                                        loading="lazy" title="ENPO Oran Map"></iframe>
+                                <span class="badge position-absolute fw-bold px-3 py-2 rounded-pill shadow"
+                                      style="top: 16px; left: 16px; background: #F4B400; color: #0D2B52;">
+                                    <i class="fa fa-map-pin me-1"/> ENPO Oran — Es-Senia
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </t>
     </template>
 </odoo>
