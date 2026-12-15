@@ -14,7 +14,7 @@ Presents the **National Polytechnic School of Oran — Maurice Audin (ENPO)**, i
 
 ## 2. LinkedIn-Style Side Jobs Board (`/campus/jobs`)
 
-Students browse university-approved side jobs filtered by their **Department**, **Specialty/Course**, and **Schedule Type**, with real-time **Campus Points** badges and **Timetable Conflict Warnings**.
+Students browse university-approved side jobs filtered by their **Department**, **Specialty/Course**, and **Schedule Type**, with **Project Type** (`Paid`, `Associative`, `Civil`, `Charity`) and **Company Type** badges, real-time **Campus Points** badges, and **Timetable Conflict Warnings**.
 
 ![LinkedIn-Style Jobs Board](screenshots/03_jobs_board.png)
 
@@ -55,6 +55,11 @@ Eligible students vote in active **Head of Class**, **Head of Promo**, and **Hea
 
 ![Representative Problem Reporting](screenshots/11_student_problems.png)
 
+### Student Ideas & Campus Feedback
+Students propose new campus ideas or feedback (`Idea / Proposal`, `Campus Feedback`, `Suggestion`) and upvote proposals from fellow ENPO students.
+
+![Student Ideas & Campus Feedback](screenshots/15_student_ideas.png)
+
 ---
 
 ## 4. Partner Company Portal (`/campus/company`)
@@ -67,8 +72,22 @@ Accessible from the top-right user dropdown (**Company Name → Company Portal**
 
 ![Company Candidates Management](screenshots/14_company_candidates.png)
 
+![Company Post Job with Project Type](screenshots/19_company_post_job.png)
+
 ---
 
-## 5. Admin, Tutor & HOD Backend (`/odoo`)
+## 5. Interactive Campus Kiosk (`born` — `/born`)
+
+Bilingual (`EN` / `FR`) touch-friendly self-service kiosk for ENPO departments featuring weekly timetable calendars, available paid & volunteer jobs with on-screen virtual keyboard, numeric-ID election voting, and campus maps.
+
+![Born Kiosk Language Selector](screenshots/16_born_kiosk.png)
+
+![Born Kiosk Timetable Calendar](screenshots/17_born_timetable.png)
+
+![Born Kiosk Jobs & Volunteer Offers](screenshots/18_born_jobs.png)
+
+---
+
+## 6. Admin, Tutor & HOD Backend (`/odoo`)
 
 Administrators, Faculty/Tutors, and Heads of Department manage admissions, students, timetables, exams, elections, escalated problems, company validations, job department/specialty assignments, and reward redemptions from the Odoo 18 backend (`/odoo` → **SIS**).

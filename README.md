@@ -18,8 +18,10 @@ University management, student governance, and career platform built on **Odoo 1
 - **ENPO Academic Structure**: 5 Engineering Departments (`GIMA`, `GE`, `GM`, `GP`, `CPST`), Specialties, Batches, Admissions, Timetable (`op.session`), and Exams (`op.exam`, `op.result.line`).
 - **Student Governance (`openeducat_student_election`)**: Head of Department (`head_id`), 3-tier student elections (Head of Class, Head of Promo, Head of All School Students), and hierarchical problem escalation.
 - **Career Hub, Gamification & Store (`openeducat_student_jobs`)**:
-  - **Company Portal**: Admin-validated partner companies post side jobs with photos, schedules, `max_candidates` (auto-closing when full), and Campus Points rewards.
-  - **Student Portal**: Full-height sidebar dashboard with Numeric ID, auto-attached CV, Timetable Conflict Warnings, Weekly Timetable Calendar, Exam Grades, Campus Points, and **Reward Store / My Benefits**.
+  - **Company Portal**: Admin-validated partner companies (`private`, `public`, `association`, `ngo`, `civic`) post side jobs by **Project Type** (`paid`, `associative`, `civil`, `charity`) with photos, schedules, `max_candidates` (auto-closing when full), and Campus Points rewards.
+  - **Student Portal**: Full-height sidebar dashboard with Numeric ID, auto-attached CV (with upload modal), Timetable Conflict Warnings, Weekly Timetable Calendar, Exam Grades, Campus Points, **Reward Store / My Benefits**, and **Ideas & Feedback** voting.
+- **Interactive Campus Kiosk (`born`)**: Bilingual (`EN` / `FR`) touch-friendly kiosk (`/born`) per department with weekly timetable calendar, jobs & volunteer offers (with virtual keyboard), numeric-ID election voting, and campus map.
+- **AI Agent Companion API**: JSON REST endpoints (`/api/v1/student/...`) for AI assistants to query grades/timetable/jobs, apply, vote, redeem rewards, and propose/vote on ideas using `student_numeric_id`.
 
 ---
 
