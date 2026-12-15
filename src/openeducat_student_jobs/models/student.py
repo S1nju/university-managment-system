@@ -57,7 +57,7 @@ class OpStudent(models.Model):
             earned = sum(
                 app.job_id.points_reward
                 for app in rec.job_application_ids
-                if app.state == 'accepted'
+                if app.state == 'done'
             )
             spent = sum(
                 order.points_spent

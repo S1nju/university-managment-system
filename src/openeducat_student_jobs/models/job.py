@@ -44,6 +44,8 @@ class OpStudentJob(models.Model):
     location = fields.Char(string='Location / Remote', default='On-site / Hybrid')
     compensation = fields.Char(string='Compensation / Stipend')
     points_reward = fields.Integer(string='Campus Points Reward', default=150)
+    max_candidates = fields.Integer(string='Max Candidates', default=3)
+    image_1920 = fields.Image(string='Job Photo', max_width=1024, max_height=1024)
     work_day = fields.Selection([
         ('Monday', 'Monday'),
         ('Tuesday', 'Tuesday'),
@@ -80,11 +82,15 @@ class OpStudentJob(models.Model):
         'op.student.job.application', 'job_id', string='Applications')
     application_count = fields.Integer(
         string='Applications', compute='_compute_application_count')
+    accepted_count = fields.Integer(
+        string='Accepted Candidates', compute='_compute_application_count')
 
-    @api.depends('application_ids')
+    @api.depends('application_ids', 'application_ids.state')
     def _compute_application_count(self):
         for rec in self:
             rec.application_count = len(rec.application_ids)
+            rec.accepted_count = len(
+                rec.application_ids.filtered(lambda a: a.state in ('accepted', 'done')))
 
     @api.constrains('company_id')
     def _check_company_validated(self):
@@ -200,6 +206,7 @@ class OpStudentJobApplication(models.Model):
         ('submitted', 'Submitted'),
         ('shortlisted', 'Shortlisted'),
         ('accepted', 'Accepted'),
+        ('done', 'Completed'),
         ('rejected', 'Rejected'),
     ], string='Status', default='submitted', required=True, tracking=True)
 
@@ -223,7 +230,16 @@ class OpStudentJobApplication(models.Model):
         self.write({'state': 'shortlisted'})
 
     def action_accept(self):
-        self.write({'state': 'accepted'})
+        for rec in self:
+            job = rec.job_id
+            if job.max_candidates and job.accepted_count >= job.max_candidates:
+                raise UserError(_('This job has already reached its maximum number of candidates (%s).') % job.max_candidates)
+            rec.write({'state': 'accepted'})
+            if job.max_candidates and job.accepted_count >= job.max_candidates:
+                job.sudo().write({'state': 'closed'})
+
+    def action_mark_done(self):
+        self.write({'state': 'done'})
 
     def action_reject(self):
         self.write({'state': 'rejected'})

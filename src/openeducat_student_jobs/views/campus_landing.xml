@@ -33,9 +33,6 @@
             <!-- Hero Lower Architectural Photo Split with Overlapping Seal -->
             <section class="enpo-hero-photo-split pb-5">
                 <div class="enpo-hero-photo-box">
-                    <div class="enpo-seal-overlap">
-                        ENPO<br/>ORAN<br/>1970
-                    </div>
                     <img src="/openeducat_student_jobs/static/src/img/enpo_campus.jpg"
                          alt="École Nationale Polytechnique d'Oran Campus"/>
                 </div>

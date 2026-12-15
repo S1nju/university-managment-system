@@ -228,7 +228,9 @@ class CampusHubController(Website):
 
     @http.route(['/campus/job/post'], type='http', auth='user', website=True, methods=['POST'])
     def campus_job_post(self, name='', schedule_type='part_time', time_slot='', hours_per_week='10',
-                        compensation='', location='', description='', **kwargs):
+                        compensation='', location='', max_candidates='3', points_reward='150',
+                        job_photo=None, description='', **kwargs):
+        import base64
         company = request.env['op.partner.company'].sudo().search([
             ('user_id', '=', request.env.uid),
             ('state', '=', 'validated'),
@@ -236,7 +238,7 @@ class CampusHubController(Website):
         if not company:
             return request.redirect('/campus/company?err=Only+validated+companies+can+post+jobs')
         try:
-            request.env['op.student.job'].sudo().create({
+            vals = {
                 'name': name,
                 'company_id': company.id,
                 'schedule_type': schedule_type,
@@ -244,10 +246,40 @@ class CampusHubController(Website):
                 'hours_per_week': float(hours_per_week or 10),
                 'compensation': compensation,
                 'location': location or 'Oran / Hybrid',
+                'max_candidates': int(max_candidates or 3),
+                'points_reward': int(points_reward or 150),
                 'description': description,
                 'state': 'submitted',
-            })
+            }
+            if job_photo and getattr(job_photo, 'filename', None):
+                vals['image_1920'] = base64.b64encode(job_photo.read())
+            request.env['op.student.job'].sudo().create(vals)
             return request.redirect('/campus/company?msg=Job+submitted+for+university+admin+validation')
+        except Exception as e:
+            return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
+
+    @http.route(['/campus/company/application/action'], type='http', auth='user', website=True, methods=['POST'])
+    def campus_company_application_action(self, app_id=None, action_type='', **kwargs):
+        company = request.env['op.partner.company'].sudo().search([
+            ('user_id', '=', request.env.uid),
+            ('state', '=', 'validated'),
+        ], limit=1)
+        if not company:
+            return request.redirect('/campus/company?err=Unauthorized')
+        try:
+            app = request.env['op.student.job.application'].sudo().browse(int(app_id))
+            if not app.exists() or app.company_id != company:
+                return request.redirect('/campus/company?err=Application+not+found')
+            if action_type == 'accept':
+                app.action_accept()
+                return request.redirect('/campus/company?msg=Candidate+accepted')
+            elif action_type == 'done':
+                app.action_mark_done()
+                return request.redirect('/campus/company?msg=Job+marked+completed+and+points+awarded+to+student')
+            elif action_type == 'reject':
+                app.action_reject()
+                return request.redirect('/campus/company?msg=Candidate+rejected')
+            return request.redirect('/campus/company')
         except Exception as e:
             return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 

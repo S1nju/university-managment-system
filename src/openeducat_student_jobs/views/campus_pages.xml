@@ -149,7 +149,7 @@
                 <t t-if="my_company and my_company.state == 'validated'">
                     <div class="enpo-glass-card p-4 mb-4">
                         <h5 class="fw-bold mb-3">Post a Side Job (<t t-esc="my_company.name"/>)</h5>
-                        <form action="/campus/job/post" method="post" class="row g-3">
+                        <form action="/campus/job/post" method="post" enctype="multipart/form-data" class="row g-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="col-md-6">
                                 <input type="text" name="name" class="form-control" placeholder="Job Title" required="required"/>
@@ -166,14 +166,23 @@
                             <div class="col-md-3">
                                 <input type="text" name="time_slot" class="form-control" placeholder="e.g. Sat 09:00-13:00"/>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <input type="number" name="hours_per_week" class="form-control" placeholder="Hours / week" value="10"/>
                             </div>
-                            <div class="col-md-4">
-                                <input type="text" name="compensation" class="form-control" placeholder="Compensation (e.g. 2000 DZD/hr)"/>
+                            <div class="col-md-3">
+                                <input type="number" name="max_candidates" class="form-control" placeholder="Max Candidates" value="3" min="1"/>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <input type="number" name="points_reward" class="form-control" placeholder="Campus Points" value="150" min="10"/>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" name="compensation" class="form-control" placeholder="Pay (e.g. 2000 DZD/hr)"/>
+                            </div>
+                            <div class="col-md-6">
                                 <input type="text" name="location" class="form-control" placeholder="Location / Remote"/>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="file" name="job_photo" class="form-control" accept="image/*"/>
                             </div>
                             <div class="col-12">
                                 <textarea name="description" class="form-control" rows="3" placeholder="Job description &amp; desired profiles..." required="required"></textarea>
@@ -182,6 +191,81 @@
                                 <button type="submit" class="btn btn-primary rounded-pill px-4">Submit for University Approval</button>
                             </div>
                         </form>
+                    </div>
+
+                    <!-- Company Jobs & Candidate Management -->
+                    <div class="enpo-glass-card p-4">
+                        <h5 class="fw-bold mb-3">My Posted Jobs &amp; Candidates</h5>
+                        <t t-if="not my_company.job_ids">
+                            <p class="text-muted mb-0">No jobs posted yet.</p>
+                        </t>
+                        <t t-foreach="my_company.job_ids" t-as="cjob">
+                            <div class="border rounded-3 p-3 mb-3 bg-white">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <span class="fw-bold"><t t-esc="cjob.name"/></span>
+                                        <span class="badge bg-light text-dark border ms-2">
+                                            Accepted: <t t-esc="cjob.accepted_count"/> / <t t-esc="cjob.max_candidates"/>
+                                        </span>
+                                        <span class="badge bg-warning text-dark ms-1">+<t t-esc="cjob.points_reward"/> pts</span>
+                                    </div>
+                                    <span class="badge bg-primary"><t t-esc="cjob.state"/></span>
+                                </div>
+                                <t t-if="not cjob.application_ids">
+                                    <div class="small text-muted">No candidates have applied yet.</div>
+                                </t>
+                                <t t-else="">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr><th>Numeric ID</th><th>Student</th><th>CV</th><th>Note</th><th>Status</th><th>Actions</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="cjob.application_ids" t-as="app">
+                                                <tr>
+                                                    <td class="fw-semibold"><t t-esc="app.student_numeric_id or '-'"/></td>
+                                                    <td><t t-esc="app.student_id.name"/></td>
+                                                    <td>
+                                                        <t t-if="app.cv_file">
+                                                            <a t-attf-href="/web/content/op.student.job.application/#{app.id}/cv_file/#{app.cv_filename or 'cv.pdf'}?download=true"
+                                                               class="btn btn-sm btn-outline-secondary py-0 px-2">CV</a>
+                                                        </t>
+                                                        <t t-else="">—</t>
+                                                    </td>
+                                                    <td class="small text-muted"><t t-esc="app.motivation"/></td>
+                                                    <td><span class="badge bg-secondary"><t t-esc="app.state"/></span></td>
+                                                    <td>
+                                                        <div class="d-flex gap-1">
+                                                            <t t-if="app.state in ('submitted', 'shortlisted')">
+                                                                <form action="/campus/company/application/action" method="post">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                    <input type="hidden" name="action_type" value="accept"/>
+                                                                    <button type="submit" class="btn btn-sm btn-success py-0 px-2">Accept</button>
+                                                                </form>
+                                                                <form action="/campus/company/application/action" method="post">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                    <input type="hidden" name="action_type" value="reject"/>
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Reject</button>
+                                                                </form>
+                                                            </t>
+                                                            <t t-if="app.state == 'accepted'">
+                                                                <form action="/campus/company/application/action" method="post">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                    <input type="hidden" name="action_type" value="done"/>
+                                                                    <button type="submit" class="btn btn-sm btn-primary py-0 px-2">Mark Done (+pts)</button>
+                                                                </form>
+                                                            </t>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </t>
+                            </div>
+                        </t>
                     </div>
                 </t>
                 <t t-elif="my_company">

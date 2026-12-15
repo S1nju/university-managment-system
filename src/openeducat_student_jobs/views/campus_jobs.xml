@@ -104,6 +104,10 @@
                     <div class="col-lg-7">
                         <t t-if="selected_job">
                             <div class="enpo-glass-card p-4 position-sticky" style="top: 76px;">
+                                <t t-if="selected_job.image_1920">
+                                    <img t-att-src="image_data_uri(selected_job.image_1920)" t-att-alt="selected_job.name"
+                                         class="rounded-3 mb-3 w-100" style="height: 200px; object-fit: cover;"/>
+                                </t>
                                 <div class="d-flex gap-3 align-items-center mb-3">
                                     <div class="enpo-avatar-badge" style="width: 58px; height: 58px; font-size: 1.3rem;">
                                         <t t-esc="(selected_job.company_id.name or 'E')[:2].upper()"/>
@@ -138,6 +142,12 @@
                                         <div class="small text-muted">Assigned Departments</div>
                                         <div class="fw-semibold">
                                             <t t-esc="', '.join(selected_job.department_ids.mapped('code')) or 'All'"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Openings / Points</div>
+                                        <div class="fw-semibold">
+                                            <t t-esc="selected_job.accepted_count"/> / <t t-esc="selected_job.max_candidates"/> accepted • +<t t-esc="selected_job.points_reward"/> pts
                                         </div>
                                     </div>
                                 </div>

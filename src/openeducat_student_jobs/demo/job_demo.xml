@@ -19,6 +19,15 @@
             <field name="color">4</field>
         </record>
 
+        <!-- Test Company Account (Oran Tech Hub) -->
+        <record id="user_company_oran" model="res.users" context="{'no_reset_password': True}">
+            <field name="name">Oran Tech Hub HR</field>
+            <field name="login">company@orantechhub.dz</field>
+            <field name="password">company</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="groups_id" eval="[(4, ref('base.group_portal'))]"/>
+        </record>
+
         <!-- ENPO Partner Companies -->
         <record id="demo_company_tech" model="op.partner.company">
             <field name="name">Oran Tech Hub</field>
@@ -29,6 +38,7 @@
             <field name="website">https://orantechhub.dz</field>
             <field name="address">Es-Senia Technopole, Oran</field>
             <field name="description">Partnering with ENPO Oran students on part-time AI, cloud, and software engineering projects.</field>
+            <field name="user_id" ref="user_company_oran"/>
             <field name="state">validated</field>
         </record>
 
@@ -67,6 +77,8 @@
             <field name="location">Es-Senia / Remote</field>
             <field name="compensation">2,200 DZD / hour</field>
             <field name="points_reward">250</field>
+            <field name="max_candidates">2</field>
+            <field name="image_1920" type="base64" file="openeducat_student_jobs/static/src/img/enpo_cs.jpg"/>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
             <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
             <field name="course_ids" eval="[(6, 0, [ref('enpo_course_ia')])]"/>
@@ -86,6 +98,8 @@
             <field name="location">Hybrid — Oran</field>
             <field name="compensation">25,000 DZD / month</field>
             <field name="points_reward">200</field>
+            <field name="max_candidates">3</field>
+            <field name="image_1920" type="base64" file="openeducat_student_jobs/static/src/img/enpo_lab.jpg"/>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
             <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
             <field name="course_ids" eval="[(6, 0, [ref('enpo_course_sec'), ref('enpo_course_ia')])]"/>
@@ -126,7 +140,6 @@
             <field name="category">equipment</field>
             <field name="points_cost">500</field>
             <field name="stock_qty">4</field>
-            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_laptop.jpg</field>
             <field name="description">Refurbished university lab laptop ready for coding, Linux, and engineering projects.</field>
         </record>
 
@@ -135,7 +148,6 @@
             <field name="category">academic</field>
             <field name="points_cost">200</field>
             <field name="stock_qty">25</field>
-            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_exam_bonus.jpg</field>
             <field name="description">Redeemable once per semester for +1 bonus point on an eligible continuous assessment or midterm.</field>
         </record>
 
@@ -144,7 +156,6 @@
             <field name="category">campus</field>
             <field name="points_cost">150</field>
             <field name="stock_qty">15</field>
-            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_gpu_pass.jpg</field>
             <field name="description">Priority reservation for ENPO Oran AI compute workstations for 1 semester.</field>
         </record>
 
@@ -153,7 +164,6 @@
             <field name="category">merch</field>
             <field name="points_cost">120</field>
             <field name="stock_qty">30</field>
-            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_hoodie.jpg</field>
             <field name="description">Official École Nationale Polytechnique d'Oran embroidered hoodie.</field>
         </record>
     </data>

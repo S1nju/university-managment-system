@@ -70,6 +70,9 @@
                             <field name="location"/>
                             <field name="compensation"/>
                             <field name="points_reward"/>
+                            <field name="max_candidates"/>
+                            <field name="accepted_count"/>
+                            <field name="image_1920" widget="image" class="oe_avatar"/>
                         </group>
                         <group string="University Targeting &amp; Validation">
                             <field name="target_profile_ids" widget="many2many_tags"/>
@@ -100,8 +103,10 @@
                                             invisible="state != 'submitted'"/>
                                     <button name="action_accept" string="Accept" type="object"
                                             class="btn-success" invisible="state not in ('submitted', 'shortlisted')"/>
+                                    <button name="action_mark_done" string="Mark Completed" type="object"
+                                            class="btn-primary" invisible="state != 'accepted'"/>
                                     <button name="action_reject" string="Reject" type="object"
-                                            invisible="state in ('accepted', 'rejected')"/>
+                                            invisible="state in ('accepted', 'done', 'rejected')"/>
                                 </list>
                             </field>
                         </page>
