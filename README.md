@@ -9,6 +9,7 @@ University management, student governance, and career platform built on **Odoo 1
 - **[Visual Workflows & Screenshots](docs/workflows.md)** — Walkthroughs with live screenshots for the Landing Page, Student Portal, Company Portal, Elections, Problem Reporting, Timetable, Exams, and Admin/Tutor Backend.
 - **[Modular Architecture & Data Models](docs/modules.md)** — Full inventory of the 15 OpenEduCat & custom ENPO modules, dependency graph, and entity-relationship diagram.
 - **[Technical Architecture (10,000+ Users)](docs/architecture.md)** — Production scaling guide with Nginx reverse proxy config, WebSocket routing, Odoo multi-worker tuning, PgBouncer pooling, and Redis.
+- **[AI Agent Tools API](docs/ai_agent_api.md)** — JSON REST endpoints for an AI student companion (profile, grades, timetable, jobs, apply, vote, store, problems) identified by `student_numeric_id`.
 
 ---
 
