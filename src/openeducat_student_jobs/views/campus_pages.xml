@@ -254,19 +254,26 @@
                             </div>
                         </div>
 
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            <span class="badge bg-warning text-dark">
-                                <t t-esc="student.campus_points"/> pts
-                            </span>
-                            <t t-if="student.is_representative">
-                                <span class="badge bg-light text-dark">
-                                    <t t-esc="dict(student._fields['representative_level'].selection).get(student.representative_level)"/>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark">
+                                    <t t-esc="student.campus_points"/> pts
                                 </span>
-                            </t>
+                                <t t-if="student.is_representative">
+                                    <span class="badge bg-light text-dark">
+                                        <t t-esc="dict(student._fields['representative_level'].selection).get(student.representative_level)"/>
+                                    </span>
+                                </t>
+                            </div>
+                            <button class="btn btn-sm btn-outline-light d-lg-none" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#enpoSidebarNav"
+                                    aria-expanded="false" aria-controls="enpoSidebarNav">
+                                <i class="fa fa-bars me-1"/> Menu
+                            </button>
                         </div>
 
                         <hr class="border-light opacity-25 mt-0"/>
-                        <nav class="nav flex-column gap-1">
+                        <nav id="enpoSidebarNav" class="nav flex-column gap-1 collapse d-lg-flex">
                             <a href="/campus/profile?tab=overview" t-attf-class="nav-link #{tab == 'overview' and 'active' or ''}">
                                 <span><i class="fa fa-home me-2"/>Overview</span>
                             </a>
