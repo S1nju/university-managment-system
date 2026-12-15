@@ -235,28 +235,32 @@
                     <!-- Full-Height Sidebar -->
                     <aside class="enpo-sidebar-full">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="enpo-avatar-badge" style="background: #F4B400; color: #0D2B52;">
-                                <t t-esc="(student.name or 'S')[:2].upper()"/>
-                            </div>
+                            <t t-if="student.image_1920">
+                                <img t-att-src="image_data_uri(student.image_1920)" t-att-alt="student.name"
+                                     class="rounded-circle object-fit-cover flex-shrink-0 border border-2 border-light"
+                                     style="width: 48px; height: 48px;"/>
+                            </t>
+                            <t t-else="">
+                                <img t-att-src="image_data_uri(student.avatar_128)" t-att-alt="student.name"
+                                     class="rounded-circle object-fit-cover flex-shrink-0 border border-2 border-light"
+                                     style="width: 48px; height: 48px;"/>
+                            </t>
                             <div class="overflow-hidden">
-                                <div class="fw-bold text-truncate"><t t-esc="student.name"/></div>
+                                <div class="fw-semibold text-white text-truncate"><t t-esc="student.name"/></div>
                                 <div class="small text-white-50 text-truncate"><t t-esc="student.email or ''"/></div>
                             </div>
                         </div>
 
-                        <!-- Campus Points Balance Pill -->
-                        <div class="p-3 rounded-3 mb-3" style="background: rgba(244, 180, 0, 0.14); border: 1px solid rgba(244, 180, 0, 0.45);">
-                            <div class="small text-white-50">Campus Points</div>
-                            <div class="fs-3 fw-bold" style="color: #F4B400;">
-                                <t t-esc="student.campus_points"/> <span class="fs-6">pts</span>
-                            </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-warning text-dark">
+                                <t t-esc="student.campus_points"/> pts
+                            </span>
+                            <t t-if="student.is_representative">
+                                <span class="badge bg-light text-dark">
+                                    <t t-esc="dict(student._fields['representative_level'].selection).get(student.representative_level)"/>
+                                </span>
+                            </t>
                         </div>
-
-                        <t t-if="student.is_representative">
-                            <div class="badge w-100 py-2 mb-3 text-wrap" style="background: rgba(255,255,255,0.12); color: #F4B400;">
-                                Elected: <t t-esc="dict(student._fields['representative_level'].selection).get(student.representative_level)"/>
-                            </div>
-                        </t>
 
                         <hr class="border-light opacity-25 mt-0"/>
                         <nav class="nav flex-column gap-1">
