@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Assign Head of Department -->
+        <record id="openeducat_core.op_department_1" model="op.department">
+            <field name="head_id" ref="openeducat_core.op_faculty_1"/>
+        </record>
+
+        <!-- Assign Sample Elected Student Representatives -->
+        <record id="openeducat_core.op_student_1" model="op.student">
+            <field name="representative_level">class</field>
+            <field name="represented_batch_id" ref="openeducat_core.op_batch_1"/>
+            <field name="represented_course_id" ref="openeducat_core.op_course_1"/>
+        </record>
+
+        <record id="openeducat_core.op_student_2" model="op.student">
+            <field name="representative_level">promo</field>
+            <field name="represented_course_id" ref="openeducat_core.op_course_1"/>
+        </record>
+
+        <record id="openeducat_core.op_student_3" model="op.student">
+            <field name="representative_level">school</field>
+        </record>
+
+        <!-- Active Election: Head of Class -->
+        <record id="demo_election_class" model="op.student.election">
+            <field name="name">BCA Batch-A Head of Class Election</field>
+            <field name="level">class</field>
+            <field name="batch_id" ref="openeducat_core.op_batch_1"/>
+            <field name="course_id" ref="openeducat_core.op_course_1"/>
+            <field name="department_id" ref="openeducat_core.op_department_1"/>
+            <field name="state">active</field>
+        </record>
+
+        <record id="demo_candidate_class_1" model="op.student.election.candidate">
+            <field name="election_id" ref="demo_election_class"/>
+            <field name="student_id" ref="openeducat_core.op_student_4"/>
+            <field name="manifesto">Improve lab equipment availability and weekly study sessions.</field>
+        </record>
+
+        <record id="demo_candidate_class_2" model="op.student.election.candidate">
+            <field name="election_id" ref="demo_election_class"/>
+            <field name="student_id" ref="openeducat_core.op_student_5"/>
+            <field name="manifesto">Better exam schedule coordination and peer tutoring.</field>
+        </record>
+
+        <!-- Active Election: Head of All School Students -->
+        <record id="demo_election_school" model="op.student.election">
+            <field name="name">Annual School Student President Election</field>
+            <field name="level">school</field>
+            <field name="state">active</field>
+        </record>
+
+        <record id="demo_candidate_school_1" model="op.student.election.candidate">
+            <field name="election_id" ref="demo_election_school"/>
+            <field name="student_id" ref="openeducat_core.op_student_6"/>
+            <field name="manifesto">Campus Wi-Fi upgrade and extended library hours.</field>
+        </record>
+
+        <record id="demo_candidate_school_2" model="op.student.election.candidate">
+            <field name="election_id" ref="demo_election_school"/>
+            <field name="student_id" ref="openeducat_core.op_student_7"/>
+            <field name="manifesto">More student clubs, hackathons, and career fairs.</field>
+        </record>
+
+        <!-- Sample Tiered Problem Reports -->
+        <record id="demo_problem_class" model="op.student.problem">
+            <field name="name">Projector in Room 102 is not working</field>
+            <field name="description">The HDMI port on the projector in Room 102 has been broken since Monday, blocking morning lectures.</field>
+            <field name="category">facility</field>
+            <field name="priority">2</field>
+            <field name="reporter_id" ref="openeducat_core.op_student_1"/>
+            <field name="reporter_level">class</field>
+            <field name="batch_id" ref="openeducat_core.op_batch_1"/>
+            <field name="course_id" ref="openeducat_core.op_course_1"/>
+            <field name="department_id" ref="openeducat_core.op_department_1"/>
+            <field name="state">reported</field>
+        </record>
+
+        <record id="demo_problem_promo" model="op.student.problem">
+            <field name="name">Exam timetable conflict for Semester 1</field>
+            <field name="description">Two core subjects for BCA-CC Semester 1 are scheduled at the same hour.</field>
+            <field name="category">academic</field>
+            <field name="priority">3</field>
+            <field name="reporter_id" ref="openeducat_core.op_student_2"/>
+            <field name="reporter_level">promo</field>
+            <field name="course_id" ref="openeducat_core.op_course_1"/>
+            <field name="department_id" ref="openeducat_core.op_department_1"/>
+            <field name="state">in_review</field>
+        </record>
+
+        <record id="demo_problem_school" model="op.student.problem">
+            <field name="name">Library evening hours request</field>
+            <field name="description">Students across all departments request keeping the main library open until 21:00 during exam weeks.</field>
+            <field name="category">administrative</field>
+            <field name="priority">1</field>
+            <field name="reporter_id" ref="openeducat_core.op_student_3"/>
+            <field name="reporter_level">school</field>
+            <field name="state">reported</field>
+        </record>
+    </data>
+</odoo>

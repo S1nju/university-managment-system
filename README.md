@@ -1,59 +1,45 @@
-# Mahara School Odoo
+# OpenEduCat ERP & Student Governance (Odoo 18.0)
 
-School and training center management module for Odoo 18.0.
-## Overview
+University & school management system built on **OpenEduCat 18.0** with a custom **Student Election & Governance** module (`openeducat_student_election`).
 
-The **Mahara School Odoo Suite** (`school_management_dz`) is an enterprise modular school and training center management system engineered for Odoo 18.0 and tailored for Algerian establishments:
+## Modules
 
-- **Multi-Branch Data Scoping**: Complete physical campus isolation via `school.center` with branch-level record rules and purchase limits.
-- **Course Catalog & Admissions**: PJAX filtering, course FAQs, marketing price proposals with finance approval gating, and multi-step online student registration.
-- **Cashier Register & Reconciliation**: Reception Daily Cash Reports with line-level discounts, mandatory justifications, and branch accountant invoice/payment reconciliation.
-- **Smart Scheduling & Attendance**: Classroom collision checks, substitute tutor assignments, and a fullscreen 100dvh QR barcode scanner for instant check-in.
-- **Pedagogy & Competency Mastery**: Quizzes, auto-grading, student report cards, and topic mastery progression tracking.
-- **Multi-Provider WhatsApp Hub**: Meta Cloud API & Custom HTTP Gateways, non-blocking asynchronous event dispatches, dedicated retry cron, and live console (`/school/whatsapp/web`).
-- **Interactive OWL Dashboards**: Executive KPI suite with subject/grade BI heatmaps, plus specialized dashboards for tutors, receptionists, and accountants.
+Located in [src/](src/):
 
-## Modular Architecture
+- **OpenEduCat Core & Suite (`openeducat_*`, `theme_web_openeducat`)**:
+  - Students (`op.student`), Faculties (`op.faculty`), Departments (`op.department`), Programs (`op.program`), Courses / Promos (`op.course`), Batches / Classes (`op.batch`), Subjects (`op.subject`).
+  - Admissions, Attendance, Assignments, Classroom, Exams, Facility, Fees, Library, Parents, Timetable, and Website Theme.
+- **Student Election & Governance (`openeducat_student_election`)**:
+  - **Head of Department (`head_id`)** on `op.department`.
+  - **Student Elections (`op.student.election`)** for three levels:
+    1. **Head of Class** (`op.batch`)
+    2. **Head of Promo** (`op.course`)
+    3. **Head of All School Students**
+  - **Student Profile Integration**: Active elections appear on the student profile (`op.student`) so eligible students can vote directly.
+  - **Tiered Problem Reporting (`op.student.problem`)**: Elected representatives can report problems that automatically route to higher-level representatives, the Head of Department, and Administrators based on level.
 
-The codebase is structured into focused, decoupled sub-modules coordinated by the metapackage:
-
-1. **`school_core`**: Foundational domain models (centers, academic terms, classrooms, courses, categories, groups, students, parents, and canonical Algerian phone normalization tools).
-2. **`school_admission`**: CRM lead pipeline synchronization, course registrations, coupons, payment methods, and daily cash reception reports with accountant reconciliation.
-3. **`school_pedagogy`**: Course schedules, session generation, substitute tutors, QR attendance tracking, quizzes, grading, and competency mastery.
-4. **`school_whatsapp`**: WhatsApp messaging hub, live console, webhook routing, template mappings, and non-blocking asynchronous notification dispatch worker.
-5. **`school_portal`**: Public website catalog, online student registration wizard, parent & student portal, and multi-role OWL dashboards.
-6. **`school_management_dz`**: Unified metapackage bundling the entire suite.
-
-## Documentation
-
-- [UML class diagram](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/uml.md): Model structures, attributes, and relationships.
-- [Database ERD](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/erd.md): Relational schema, field types, and foreign keys.
-- [RBAC security matrix](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/rbac.md): 17 system roles, model CRUD permissions, and branch scoping rules.
-- [System architecture](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/architecture.md): Modular package layers, edge proxy, async queues, and database engines.
-- [Sequence diagrams](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/sequence_diagrams.md): Enrollment, QR attendance, CRM sync, WhatsApp delivery, pricing, and cash reconciliation.
-- [State diagrams](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/state_diagrams.md): Registration, cash reports, pricing proposals, and WhatsApp message lifecycles.
-- [Use case diagrams](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/use_cases.md): Functional packages and role actor interactions.
-- [BPMN workflows (English)](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/bpmn.md) and [BPMN workflows (Arabic)](file:///home/amine/mahara-school-odoo/src/school_management_dz/docs/bpmn_ar.md): Role swimlanes and business process flows.
-
-## Local setup
+## Local Setup
 
 ### Requirements
 - Docker and Docker Compose
 
-### Initial start
+### Start Locally
 ```bash
-docker-compose build
-docker-compose up -d
+docker compose up -d
 ```
 
-Web interface: [http://localhost:8069](http://localhost:8069)
+- Web interface: [http://localhost:8069](http://localhost:8069)
+- Containers: `openeducat-odoo` and `openeducat-db` (project `openeducat-erp`).
 
-### Restart after Python changes
+*(If you have another Odoo/Postgres stack running on ports `8069` or `5432`, update the host port mappings in `docker-compose.yml` before starting.)*
+
+### Install / Upgrade Modules via CLI
 ```bash
-docker container restart mahara-school-odoo
+docker exec -it openeducat-odoo odoo -i openeducat_erp,openeducat_student_election -d odoo --stop-after-init
+docker restart openeducat-odoo
 ```
 
-### Module upgrade via CLI
+### Run Tests
 ```bash
-docker exec -it mahara-school-odoo odoo -u school_management_dz -d odoo --stop-after-init
+docker exec -it openeducat-odoo odoo -i openeducat_core,openeducat_student_election -d test_db --test-enable --stop-after-init
 ```

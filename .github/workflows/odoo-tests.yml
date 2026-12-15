@@ -4,64 +4,56 @@ on:
   push:
     branches:
       - main
+      - master
       - "18.0"
   pull_request:
     branches:
       - main
+      - master
       - "18.0"
-
-env:
-  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: "true"
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    # services:
-    #   postgres:
-    #     image: postgres:15
-    #     env:
-    #       POSTGRES_USER: odoo
-    #       POSTGRES_PASSWORD: odoo
-    #       POSTGRES_DB: postgres
-    #     ports:
-    #       - 5432:5432
-    #     options: >-
-    #       --health-cmd pg_isready
-    #       --health-interval 10s
-    #       --health-timeout 5s
-    #       --health-retries 5
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # - name: Set up Python
-      #   uses: actions/setup-python@v5
-      #   with:
-      #     python-version: '3.12'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      # - name: Install System Dependencies
-      #   run: |
-      #     sudo apt-get update
-      #     sudo apt-get install -y build-essential libpq-dev libsasl2-dev libxml2-dev libxslt1-dev zlib1g-dev libffi-dev
-      #     sudo apt-get install -y libldap-dev || sudo apt-get install -y libldap2-dev
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libsasl2-dev libxml2-dev libxslt1-dev zlib1g-dev libffi-dev libldap2-dev
 
-      # - name: Check out Odoo 18.0
-      #   run: |
-      #     git clone --depth 1 --branch 18.0 https://github.com/odoo/odoo.git /tmp/odoo
+      - name: Check out Odoo 18.0
+        run: |
+          git clone --depth 1 --branch 18.0 https://github.com/odoo/odoo.git /tmp/odoo
 
-      # - name: Install Python Dependencies
-      #   run: |
-      #     pip install --upgrade pip setuptools wheel
-      #     pip install --upgrade gevent psycopg2-binary
-      #     pip install -r /tmp/odoo/requirements.txt || true
+      - name: Install Python Dependencies
+        run: |
+          pip install --upgrade pip setuptools wheel
+          pip install --upgrade gevent psycopg2-binary
+          pip install -r /tmp/odoo/requirements.txt || true
 
-      # - name: Run Tests
-      #   env:
-      #     HOST: localhost
-      #     USER: odoo
-      #     PASSWORD: odoo
-      #   run: |
-      #     /tmp/odoo/odoo-bin -i school_management_dz --addons-path="/tmp/odoo/addons,${{ github.workspace }}/src" -d test_db --db_host=localhost --db_user=odoo --db_password=odoo --test-enable --stop-after-init
-
-
+      - name: Run Tests
+        run: |
+          /tmp/odoo/odoo-bin -i openeducat_core,openeducat_student_election --addons-path="/tmp/odoo/addons,${{ github.workspace }}/src" -d test_db --db_host=localhost --db_user=odoo --db_password=odoo --test-enable --stop-after-init

@@ -16,6 +16,9 @@
         'views/student_view.xml',
         'menu/election_menu.xml',
     ],
+    'demo': [
+        'demo/election_demo.xml',
+    ],
     'installable': True,
     'auto_install': False,
     'application': True,
