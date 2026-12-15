@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_born_project_user,born.project.user,model_born_project,base.group_user,1,1,1,1
+access_born_project_public,born.project.public,model_born_project,base.group_public,1,0,0,0
+access_born_project_vote_user,born.project.vote.user,model_born_project_vote,base.group_user,1,1,1,1
+access_born_project_vote_public,born.project.vote.public,model_born_project_vote,base.group_public,1,0,1,0

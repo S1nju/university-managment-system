@@ -1,0 +1,1011 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared Full-Screen Touch Kiosk Shell -->
+    <template id="born_kiosk_shell" name="Born Kiosk Shell">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="is_fr" t-value="lang == 'fr'"/>
+            <style>
+                html, body {
+                    margin: 0;
+                    padding: 0;
+                }
+                header#top, footer#bottom, .o_header_mobile {
+                    display: none !important;
+                }
+                #wrapwrap {
+                    padding-top: 0 !important;
+                }
+                .born-kiosk-screen {
+                    min-height: 100vh;
+                    display: flex;
+                    flex-direction: column;
+                    background-color: #FFFFFF;
+                }
+                .born-kiosk-middle {
+                    flex: 1 1 auto;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                }
+                .born-touch-card {
+                    cursor: pointer;
+                    user-select: none;
+                    -webkit-tap-highlight-color: transparent;
+                    transition: transform 0.14s ease, filter 0.14s ease;
+                }
+                .born-touch-card:active {
+                    transform: scale(0.97);
+                    filter: brightness(0.96);
+                }
+            </style>
+            <div class="container-fluid p-0">
+                <div class="born-kiosk-screen">
+                    <!-- Single Merged Kiosk Header -->
+                    <div class="px-4 py-3 text-dark border-bottom" style="background: linear-gradient(90deg, #FFD53D 0%, #F7B731 100%);" t-if="not hide_header">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <a t-if="back_url" t-att-href="back_url" class="btn btn-dark text-warning fw-bold rounded-3 px-3 py-2 born-touch-card">
+                                    <i class="fa fa-arrow-left me-1"/>
+                                    <t t-if="is_fr">Retour</t>
+                                    <t t-else="">Back</t>
+                                </a>
+                                <div class="rounded-circle border border-2 border-dark bg-warning-subtle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                                    <i class="fa fa-university fa-lg text-dark"/>
+                                </div>
+                                <div>
+                                    <div class="fw-bold fs-4 lh-sm">
+                                        <t t-if="page_title" t-esc="page_title"/>
+                                        <t t-elif="is_fr">BORNE NUMÉRIQUE UNIVERSITAIRE</t>
+                                        <t t-else="">UNIVERSITY DIGITAL KIOSK</t>
+                                    </div>
+                                    <div class="fw-semibold text-uppercase small">
+                                        <t t-if="department">
+                                            <span t-esc="department.name"/>
+                                            <t t-if="department.code"> • <span t-esc="department.code"/></t>
+                                            <t t-if="department.head_faculty_id">
+                                                • <t t-if="is_fr">Chef :</t><t t-else="">Head:</t>
+                                                <span t-esc="department.head_faculty_id.name"/>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-if="is_fr">PORTAIL D'INFORMATION DU CAMPUS</t>
+                                            <t t-else="">CAMPUS INFORMATION PORTAL</t>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <a t-att-href="language_url or ('/born/%s/language' % department.id if department else '/born/language')" class="btn btn-dark text-warning rounded-3 px-3 py-2 fw-semibold born-touch-card">
+                                    <i class="fa fa-globe me-1"/>
+                                    <t t-if="is_fr">FR / EN</t>
+                                    <t t-else="">EN / FR</t>
+                                </a>
+                                <a t-if="department" t-attf-href="/born?lang=#{lang}" class="btn btn-outline-dark bg-white rounded-3 px-3 py-2 born-touch-card" title="All Departments">
+                                    <i class="fa fa-home fa-lg"/>
+                                </a>
+                                <div class="text-end d-none d-sm-block">
+                                    <div class="fw-bold fs-5 lh-1" id="born-kiosk-clock">--:--</div>
+                                    <div class="small fw-semibold">
+                                        <t t-if="is_fr">Borne Interactive</t>
+                                        <t t-else="">Live Portal</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full-Page Middle Content -->
+                    <div class="born-kiosk-middle" t-att-style="middle_style or 'background-color: #FFFFFF;'">
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </div>
+            <script>
+                (function () {
+                    var clockEl = document.getElementById('born-kiosk-clock');
+                    if (clockEl) {
+                        var updateClock = function () {
+                            var now = new Date();
+                            clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        };
+                        updateClock();
+                        setInterval(updateClock, 15000);
+                    }
+                })();
+            </script>
+        </t>
+    </template>
+
+    <!-- 1. Language Selection Screen (First Page) -->
+    <template id="born_language_template" name="Born Language Selection">
+        <t t-set="hide_header" t-value="True"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container py-5">
+                <div class="text-center mb-5">
+                    <div class="rounded-circle border border-3 border-dark d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 84px; height: 84px; background-color: #FFD53D;">
+                        <i class="fa fa-globe fa-3x text-dark"/>
+                    </div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">CHOOSE YOUR LANGUAGE</h1>
+                    <h2 class="h3 fw-semibold text-muted">CHOISISSEZ VOTRE LANGUE</h2>
+                </div>
+
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-5 col-sm-6">
+                        <a t-attf-href="#{target_url}?lang=en" class="card born-touch-card h-100 border-3 rounded-4 shadow text-decoration-none text-dark" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-5">
+                                <span class="rounded-circle bg-dark text-warning fw-bold fs-2 d-flex align-items-center justify-content-center mb-3" style="width: 88px; height: 88px;">
+                                    EN
+                                </span>
+                                <h3 class="display-6 fw-bold mb-2">English</h3>
+                                <p class="fs-5 mb-0 opacity-75">Tap anywhere to continue in English</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-5 col-sm-6">
+                        <a t-attf-href="#{target_url}?lang=fr" class="card born-touch-card h-100 border-3 rounded-4 shadow text-decoration-none text-dark" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-5">
+                                <span class="rounded-circle bg-dark text-warning fw-bold fs-2 d-flex align-items-center justify-content-center mb-3" style="width: 88px; height: 88px;">
+                                    FR
+                                </span>
+                                <h3 class="display-6 fw-bold mb-2">Français</h3>
+                                <p class="fs-5 mb-0 opacity-75">Appuyez n'importe où pour continuer en français</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 2. Departments Directory -->
+    <template id="born_index_template" name="Departments Born Directory">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'SÉLECTIONNER UN DÉPARTEMENT' if is_fr else 'SELECT A DEPARTMENT'"/>
+        <t t-set="language_url" t-value="'/born/language'"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div class="d-flex justify-content-end mb-4">
+                    <a t-attf-href="/born/map?lang=#{lang}" class="btn btn-dark text-warning fw-bold rounded-pill px-4 py-2 born-touch-card">
+                        <i class="fa fa-map me-2"/>
+                        <t t-if="is_fr">Plan de l'Université</t>
+                        <t t-else="">Full University Map</t>
+                    </a>
+                </div>
+                <div class="row g-4">
+                    <t t-foreach="departments" t-as="dept">
+                        <div class="col-md-4 col-sm-6">
+                            <a t-attf-href="/born/#{dept.id}?lang=#{lang}" class="card born-touch-card h-100 shadow-sm border-2 rounded-4 text-decoration-none text-dark" style="border-color: #F7B731; background-color: #FFD53D;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <h4 class="card-title mb-0 fw-bold text-dark" t-esc="dept.name"/>
+                                    <span class="badge bg-dark text-warning fs-6" t-esc="dept.code"/>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 3. Main Department Kiosk Page (Single Full-Page View, All Cards Clickable, No Buttons Inside Cards) -->
+    <template id="born_department_template" name="Department Born Interface">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="back_url" t-value="'/born?lang=%s' % lang"/>
+        <t t-set="language_url" t-value="'/born/%s/language' % department.id"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="p-4 w-100">
+                <div class="row g-4 align-items-center w-100 mx-0">
+                    <!-- Left Column: 3 Yellow Touch Cards -->
+                    <div class="col-lg-4 d-flex flex-column gap-4">
+                        <!-- Card 1: Specialties -->
+                        <a t-attf-href="/born/#{department.id}/specialties?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-graduation-cap fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">SPÉCIALITÉS</t>
+                                        <t t-else="">SPECIALTIES &amp; MAJORS</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+
+                        <!-- Card 2: Courses & Syllabus -->
+                        <a t-attf-href="/born/#{department.id}/subjects?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-book fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">LES MODULES</t>
+                                        <t t-else="">COURSES &amp; SYLLABUS</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+
+                        <!-- Card 3: Timetables -->
+                        <a t-attf-href="/born/#{department.id}/timetable?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-calendar fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">EMPLOI DU TEMPS</t>
+                                        <t t-else="">TIMETABLES &amp; SCHEDULES</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Center Column: Speech Bubble + Mascot + Quick Action Icons -->
+                    <div class="col-lg-4 text-center py-3">
+                        <div class="card border-2 rounded-4 shadow-sm mx-auto mb-3" style="max-width: 340px; border-color: #DEE2E6;">
+                            <div class="card-body p-3">
+                                <div class="fw-bold text-dark">
+                                    <t t-if="is_fr">
+                                        Bienvenue au Département <span t-esc="department.name"/> ! Comment puis-je vous aider ?
+                                    </t>
+                                    <t t-else="">
+                                        Welcome to the <span t-esc="department.name"/> Department! How can I help you today?
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cute Kiosk Robot Mascot -->
+                        <div class="my-3 d-flex justify-content-center">
+                            <div class="rounded-4 border border-3 border-dark d-flex flex-column align-items-center justify-content-center shadow" style="width: 164px; height: 184px; background-color: #8CD3C5;">
+                                <div class="bg-white border border-2 border-dark rounded-3 d-flex align-items-center justify-content-center gap-3 mb-2" style="width: 118px; height: 68px;">
+                                    <span class="rounded-circle bg-dark d-inline-block" style="width: 12px; height: 12px;"/>
+                                    <span class="rounded-circle bg-dark d-inline-block" style="width: 12px; height: 12px;"/>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="badge bg-warning text-dark border border-dark">+</span>
+                                    <span class="rounded-circle bg-primary border border-dark d-inline-block" style="width: 14px; height: 14px;"/>
+                                    <span class="rounded-circle bg-danger border border-dark d-inline-block" style="width: 14px; height: 14px;"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-center flex-wrap gap-3 mt-3">
+                            <a t-attf-href="/born/#{department.id}/map?lang=#{lang}" class="born-touch-card text-decoration-none text-dark d-flex flex-column align-items-center p-2 rounded-3">
+                                <span class="rounded-circle border border-2 border-dark d-flex align-items-center justify-content-center shadow-sm mb-1" style="width: 62px; height: 62px; background-color: #FFD53D;">
+                                    <i class="fa fa-map-marker fa-lg text-dark"/>
+                                </span>
+                                <span class="fw-bold small">
+                                    <t t-if="is_fr">PLAN DÉPT</t>
+                                    <t t-else="">DEPT MAP</t>
+                                </span>
+                            </a>
+                            <a t-attf-href="/born/map?lang=#{lang}" class="born-touch-card text-decoration-none text-dark d-flex flex-column align-items-center p-2 rounded-3">
+                                <span class="rounded-circle border border-2 border-dark d-flex align-items-center justify-content-center shadow-sm mb-1" style="width: 62px; height: 62px; background-color: #8CD3C5;">
+                                    <i class="fa fa-map fa-lg text-dark"/>
+                                </span>
+                                <span class="fw-bold small">
+                                    <t t-if="is_fr">PLAN UNIV</t>
+                                    <t t-else="">UNIV MAP</t>
+                                </span>
+                            </a>
+                            <a t-attf-href="/born/#{department.id}/projects?lang=#{lang}" class="born-touch-card text-decoration-none text-dark d-flex flex-column align-items-center p-2 rounded-3">
+                                <span class="rounded-circle border border-2 border-dark d-flex align-items-center justify-content-center shadow-sm mb-1" style="width: 62px; height: 62px; background-color: #FFD53D;">
+                                    <i class="fa fa-lightbulb-o fa-lg text-dark"/>
+                                </span>
+                                <span class="fw-bold small">
+                                    <t t-if="is_fr">PROJETS</t>
+                                    <t t-else="">PROJECTS</t>
+                                </span>
+                            </a>
+                            <a t-attf-href="/born/#{department.id}/elections?lang=#{lang}" class="born-touch-card text-decoration-none text-dark d-flex flex-column align-items-center p-2 rounded-3">
+                                <span class="rounded-circle border border-2 border-dark d-flex align-items-center justify-content-center shadow-sm mb-1" style="width: 62px; height: 62px; background-color: #FFD53D;">
+                                    <i class="fa fa-check-square-o fa-lg text-dark"/>
+                                </span>
+                                <span class="fw-bold small">
+                                    <t t-if="is_fr">VOTER</t>
+                                    <t t-else="">VOTE</t>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: 3 Yellow Touch Cards -->
+                    <div class="col-lg-4 d-flex flex-column gap-4">
+                        <!-- Card 4: Faculty & Professors -->
+                        <a t-attf-href="/born/#{department.id}/faculty?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-users fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">LES ENSEIGNANTS</t>
+                                        <t t-else="">FACULTY &amp; PROFESSORS</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+
+                        <!-- Card 5: Available Jobs & Volunteer Jobs -->
+                        <a t-attf-href="/born/#{department.id}/jobs?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-briefcase fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">TRAVAUX &amp; BÉNÉVOLAT</t>
+                                        <t t-else="">AVAILABLE JOBS &amp; VOLUNTEER</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+
+                        <!-- Card 6: Class President Voting & Side Projects -->
+                        <a t-attf-href="/born/#{department.id}/elections?lang=#{lang}" class="card born-touch-card border-2 rounded-4 shadow-sm text-decoration-none" style="background-color: #FFD53D; border-color: #E5A910;">
+                            <div class="card-body d-flex align-items-center gap-3 p-4">
+                                <div class="rounded-3 bg-white bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                    <i class="fa fa-bullhorn fa-2x text-dark"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-5">
+                                        <t t-if="is_fr">ÉLECTIONS &amp; PROJETS</t>
+                                        <t t-else="">ELECTIONS &amp; PROJECTS</t>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 4. Specialties Page -->
+    <template id="born_specialties_template" name="Born Specialties Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'SPÉCIALITÉS' if is_fr else 'SPECIALTIES &amp; MAJORS'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div class="row g-4" t-if="courses">
+                    <t t-foreach="courses" t-as="course">
+                        <div class="col-md-4 col-sm-6">
+                            <a t-attf-href="/born/#{department.id}/timetable?course_id=#{course.id}&amp;lang=#{lang}" class="card born-touch-card h-100 border-2 rounded-4 shadow-sm text-decoration-none text-dark" style="border-color: #F7B731;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <div>
+                                        <h4 class="card-title mb-2 fw-bold" t-esc="course.name"/>
+                                        <span class="badge bg-warning text-dark fs-6" t-esc="course.code"/>
+                                    </div>
+                                    <i class="fa fa-calendar fa-2x text-warning"/>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+                <div class="alert alert-light border rounded-4 p-4 text-center text-muted fs-5" t-if="not courses">
+                    <t t-if="is_fr">Aucune spécialité enregistrée pour ce département.</t>
+                    <t t-else="">No specialties registered for this department yet.</t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 5. Subjects Page -->
+    <template id="born_subjects_template" name="Born Subjects Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'LES MODULES' if is_fr else 'COURSES &amp; SYLLABUS'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div class="row g-3" t-if="subjects">
+                    <t t-foreach="subjects" t-as="subject">
+                        <div class="col-md-3 col-sm-6">
+                            <a t-attf-href="/born/#{department.id}/timetable?lang=#{lang}" class="card born-touch-card h-100 border-0 rounded-4 shadow-sm text-decoration-none text-dark">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-2" t-esc="subject.name"/>
+                                    <span class="badge bg-warning text-dark" t-esc="subject.code"/>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+                <div class="alert alert-light border rounded-4 p-4 text-center text-muted fs-5" t-if="not subjects">
+                    <t t-if="is_fr">Aucun module enregistré pour ce département.</t>
+                    <t t-else="">No subjects registered for this department yet.</t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 6. Timetable Page -->
+    <template id="born_timetable_template" name="Born Timetable Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'EMPLOI DU TEMPS' if is_fr else 'TIMETABLES &amp; SCHEDULES'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div class="d-flex flex-wrap gap-2 mb-4" t-if="all_courses">
+                    <a t-attf-href="/born/#{department.id}/timetable?lang=#{lang}" t-attf-class="btn rounded-pill px-4 py-2 fw-semibold born-touch-card #{'btn-dark text-warning' if not selected_course_id else 'btn-outline-dark bg-white'}">
+                        <t t-if="is_fr">Toutes les spécialités</t>
+                        <t t-else="">All Specialties</t>
+                    </a>
+                    <t t-foreach="all_courses" t-as="c">
+                        <a t-attf-href="/born/#{department.id}/timetable?course_id=#{c.id}&amp;lang=#{lang}" t-attf-class="btn rounded-pill px-4 py-2 fw-semibold born-touch-card #{'btn-dark text-warning' if selected_course_id == c.id else 'btn-outline-dark bg-white'}" t-esc="c.name"/>
+                    </t>
+                </div>
+
+                <t t-foreach="courses" t-as="course">
+                    <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-header fw-bold fs-5 py-3" style="background-color: #FFD53D;" t-esc="course.name"/>
+                        <div class="card-body p-0">
+                            <t t-set="sessions" t-value="sessions_by_course.get(course.id)"/>
+                            <div class="table-responsive" t-if="sessions">
+                                <table class="table table-striped mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th><t t-if="is_fr">Module</t><t t-else="">Subject</t></th>
+                                            <th><t t-if="is_fr">Enseignant</t><t t-else="">Faculty</t></th>
+                                            <th><t t-if="is_fr">Groupe</t><t t-else="">Batch</t></th>
+                                            <th><t t-if="is_fr">Salle</t><t t-else="">Classroom</t></th>
+                                            <th><t t-if="is_fr">Début</t><t t-else="">Start</t></th>
+                                            <th><t t-if="is_fr">Fin</t><t t-else="">End</t></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="sessions" t-as="session">
+                                            <tr>
+                                                <td t-esc="session.subject_id.name"/>
+                                                <td t-esc="session.faculty_id.name"/>
+                                                <td t-esc="session.batch_id.name"/>
+                                                <td t-esc="session.classroom_id.name or '-'"/>
+                                                <td t-esc="session.start_datetime"/>
+                                                <td t-esc="session.end_datetime"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-4 text-muted" t-if="not sessions">
+                                <t t-if="is_fr">Aucune séance programmée pour cette spécialité.</t>
+                                <t t-else="">No upcoming sessions scheduled for this specialty.</t>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <div class="alert alert-light border rounded-4 p-4 text-center text-muted fs-5" t-if="not courses">
+                    <t t-if="is_fr">Aucun emploi du temps disponible pour ce département.</t>
+                    <t t-else="">No timetables available for this department yet.</t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 7. Faculty Directory Page (Photo, Subjects, Contact Info) -->
+    <template id="born_faculty_template" name="Born Faculty Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'LES ENSEIGNANTS' if is_fr else 'FACULTY &amp; PROFESSORS'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div class="row g-4" t-if="faculties">
+                    <t t-foreach="faculties" t-as="teacher">
+                        <div class="col-md-4 col-sm-6">
+                            <a t-attf-href="/born/#{department.id}/timetable?lang=#{lang}" class="card born-touch-card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center gap-3 mb-3">
+                                        <img t-if="teacher.image_1920" t-attf-src="/web/image/op.faculty/#{teacher.id}/image_1920" class="rounded-circle border border-2 border-warning object-fit-cover flex-shrink-0" style="width: 72px; height: 72px;" t-att-alt="teacher.name"/>
+                                        <span t-else="" class="rounded-circle bg-warning bg-opacity-50 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 72px; height: 72px;">
+                                            <i class="fa fa-user fa-2x text-dark"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="card-title mb-1 fw-bold" t-esc="teacher.name"/>
+                                            <span class="badge bg-dark text-warning" t-if="teacher.main_department_id" t-esc="teacher.main_department_id.name"/>
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-2" t-if="teacher.email">
+                                        <i class="fa fa-envelope me-2 text-warning"/>
+                                        <span t-esc="teacher.email"/>
+                                    </div>
+                                    <div class="small text-muted mb-2" t-if="teacher.phone or teacher.mobile">
+                                        <i class="fa fa-phone me-2 text-warning"/>
+                                        <span t-esc="teacher.phone or teacher.mobile"/>
+                                    </div>
+                                    <div class="mt-3 pt-2 border-top" t-if="teacher.faculty_subject_ids">
+                                        <div class="small fw-semibold mb-1">
+                                            <t t-if="is_fr">Modules enseignés :</t>
+                                            <t t-else="">Subjects:</t>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <t t-foreach="teacher.faculty_subject_ids" t-as="subj">
+                                                <span class="badge text-bg-light border" t-esc="subj.name"/>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+                <div class="alert alert-light border rounded-4 p-4 text-center text-muted fs-5" t-if="not faculties">
+                    <t t-if="is_fr">Aucun enseignant assigné à ce département.</t>
+                    <t t-else="">No faculty members assigned to this department yet.</t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- 8. Jobs & Volunteer Page (Requires Student University ID Number) -->
+    <template id="born_jobs_template" name="Born Jobs Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'TRAVAUX &amp; BÉNÉVOLAT' if is_fr else 'AVAILABLE JOBS &amp; VOLUNTEER'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <div t-if="apply_status == 'applied'" class="alert alert-success rounded-4 shadow-sm mb-4 fw-semibold">
+                    <i class="fa fa-check-circle me-2"/>
+                    <t t-if="is_fr">Votre candidature a été enregistrée avec succès !</t>
+                    <t t-else="">Your application has been submitted successfully!</t>
+                </div>
+                <div t-if="apply_status == 'already_applied'" class="alert alert-info rounded-4 shadow-sm mb-4 fw-semibold">
+                    <i class="fa fa-info-circle me-2"/>
+                    <t t-if="is_fr">Vous avez déjà postulé à cette offre.</t>
+                    <t t-else="">You have already applied for this offer.</t>
+                </div>
+                <div t-if="apply_status == 'not_found'" class="alert alert-danger rounded-4 shadow-sm mb-4 fw-semibold">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <t t-if="is_fr">Numéro d'identification universitaire introuvable.</t>
+                    <t t-else="">University ID number not found. Please check your ID.</t>
+                </div>
+                <div t-if="apply_status == 'missing_id'" class="alert alert-warning rounded-4 shadow-sm mb-4 fw-semibold">
+                    <i class="fa fa-exclamation-circle me-2"/>
+                    <t t-if="is_fr">Veuillez saisir votre numéro d'identification universitaire.</t>
+                    <t t-else="">Please enter your University ID number.</t>
+                </div>
+
+                <h3 class="h4 fw-bold mb-3">
+                    <i class="fa fa-briefcase text-warning me-2"/>
+                    <t t-if="is_fr">Offres d'emploi &amp; Stages</t>
+                    <t t-else="">Available Jobs &amp; Internships</t>
+                </h3>
+                <div class="row g-3 mb-5" t-if="jobs">
+                    <t t-foreach="jobs" t-as="job">
+                        <div class="col-md-6">
+                            <div class="card born-touch-card h-100 border-0 shadow-sm rounded-4" data-bs-toggle="collapse" t-attf-data-bs-target="#job-extra-#{job.id}">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title fw-bold mb-0" t-esc="job.name"/>
+                                        <span class="badge bg-warning text-dark" t-esc="job.schedule_type"/>
+                                    </div>
+                                    <p class="small text-muted mb-2">
+                                        <i class="fa fa-building me-1"/> <span t-esc="job.company_id.name"/>
+                                        <t t-if="job.location"> • <i class="fa fa-map-marker me-1"/> <span t-esc="job.location"/></t>
+                                    </p>
+                                    <p class="card-text small" t-esc="job.description"/>
+                                    <div class="d-flex flex-wrap gap-2 small">
+                                        <span class="badge text-bg-light border" t-if="job.time_slot" t-esc="job.time_slot"/>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fa fa-gift me-1"/>
+                                            <t t-if="is_fr">Récompense :</t><t t-else="">Reward:</t>
+                                            <t t-esc="job.compensation or ('Points Campus' if is_fr else 'Campus Points')"/>
+                                        </span>
+                                        <span class="badge bg-primary">
+                                            <i class="fa fa-star me-1"/>
+                                            +<t t-esc="job.points_reward or 0"/>
+                                            <t t-if="is_fr"> Points</t><t t-else=""> Points</t>
+                                        </span>
+                                    </div>
+                                    <div t-attf-id="job-extra-#{job.id}" class="collapse mt-3 pt-3 border-top" onclick="event.stopPropagation();">
+                                        <form t-attf-action="/born/#{department.id}/jobs/apply/#{job.id}" method="post" class="d-flex gap-2 align-items-center">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="lang" t-att-value="lang"/>
+                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
+                                            <button type="submit" class="btn btn-dark text-warning fw-bold rounded-pill px-4 flex-shrink-0">
+                                                <t t-if="is_fr">Postuler</t><t t-else="">Apply</t>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <p class="text-muted mb-5" t-if="not jobs">
+                    <t t-if="is_fr">Aucune offre d'emploi disponible pour ce département.</t>
+                    <t t-else="">No approved job offers for this department yet.</t>
+                </p>
+
+                <h3 class="h4 fw-bold mb-3">
+                    <i class="fa fa-heart text-success me-2"/>
+                    <t t-if="is_fr">Missions de Bénévolat</t>
+                    <t t-else="">Volunteer Jobs</t>
+                </h3>
+                <div class="row g-3" t-if="volunteer_jobs">
+                    <t t-foreach="volunteer_jobs" t-as="vjob">
+                        <div class="col-md-6">
+                            <div class="card born-touch-card h-100 border-success border-opacity-50 shadow-sm rounded-4" data-bs-toggle="collapse" t-attf-data-bs-target="#vjob-extra-#{vjob.id}">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title fw-bold mb-0" t-esc="vjob.name"/>
+                                        <span class="badge bg-success">
+                                            <t t-if="is_fr">Bénévolat</t><t t-else="">Volunteer</t>
+                                        </span>
+                                    </div>
+                                    <p class="small text-muted mb-2">
+                                        <i class="fa fa-building me-1"/> <span t-esc="vjob.company_id.name"/>
+                                        <t t-if="vjob.location"> • <i class="fa fa-map-marker me-1"/> <span t-esc="vjob.location"/></t>
+                                    </p>
+                                    <p class="card-text small" t-esc="vjob.description"/>
+                                    <div class="d-flex flex-wrap gap-2 small">
+                                        <span class="badge text-bg-light border" t-if="vjob.time_slot" t-esc="vjob.time_slot"/>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fa fa-gift me-1"/>
+                                            <t t-if="is_fr">Récompense :</t><t t-else="">Reward:</t>
+                                            <t t-esc="vjob.compensation or ('Certificat &amp; Points' if is_fr else 'Certificate &amp; Points')"/>
+                                        </span>
+                                        <span class="badge bg-success">
+                                            <i class="fa fa-star me-1"/>
+                                            +<t t-esc="vjob.points_reward or 0"/>
+                                            <t t-if="is_fr"> Points</t><t t-else=""> Points</t>
+                                        </span>
+                                    </div>
+                                    <div t-attf-id="vjob-extra-#{vjob.id}" class="collapse mt-3 pt-3 border-top" onclick="event.stopPropagation();">
+                                        <form t-attf-action="/born/#{department.id}/jobs/apply/#{vjob.id}" method="post" class="d-flex gap-2 align-items-center">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="lang" t-att-value="lang"/>
+                                            <input type="text" name="student_numeric_id" class="form-control rounded-pill" required="required" t-att-placeholder="'N° ID Universitaire' if is_fr else 'University ID Number'"/>
+                                            <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 flex-shrink-0">
+                                                <t t-if="is_fr">Participer</t><t t-else="">Join</t>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <p class="text-muted" t-if="not volunteer_jobs">
+                    <t t-if="is_fr">Aucune mission de bénévolat disponible pour le moment.</t>
+                    <t t-else="">No volunteer opportunities available right now.</t>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <!-- Reusable Side Projects Grid -->
+    <template id="born_projects_grid" name="Born Projects Grid">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <div class="row g-3" t-if="projects">
+            <t t-foreach="projects" t-as="project">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0 fw-bold" t-esc="project.name"/>
+                                <span t-if="project.is_chosen" class="badge bg-success">
+                                    <t t-if="is_fr">Retenu</t><t t-else="">Chosen</t>
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-2" t-if="project.course_id">
+                                <t t-if="is_fr">Spécialité :</t><t t-else="">Specialty:</t>
+                                <strong t-esc="project.course_id.name"/>
+                            </p>
+                            <p class="small text-muted mb-2" t-if="project.supervisor_id">
+                                <t t-if="is_fr">Encadrant :</t><t t-else="">Supervisor:</t>
+                                <strong t-esc="project.supervisor_id.name"/>
+                            </p>
+                            <p class="card-text flex-grow-1 small" t-esc="project.description or ('Projet étudiant' if is_fr else 'Department side project')"/>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <span class="fw-bold">
+                                    <span t-esc="project.vote_count"/>
+                                    <t t-if="is_fr"> Votes</t><t t-else=""> Votes</t>
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <form t-attf-action="/born/#{department.id}/vote/#{project.id}" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="next_page" t-att-value="next_page or 'projects'"/>
+                                        <button type="submit" class="btn btn-outline-primary rounded-pill px-3 py-2">
+                                            <t t-if="is_fr">Voter</t><t t-else="">Vote</t>
+                                        </button>
+                                    </form>
+                                    <form t-attf-action="/born/#{department.id}/choose/#{project.id}" method="post" groups="base.group_user">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="next_page" t-att-value="next_page or 'projects'"/>
+                                        <button type="submit" class="btn btn-outline-success rounded-pill px-3 py-2" t-if="not project.is_chosen">
+                                            <t t-if="is_fr">Choisir</t><t t-else="">Choose</t>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+        <p class="text-muted" t-if="not projects">
+            <t t-if="is_fr">Aucun projet proposé pour ce département.</t>
+            <t t-else="">No side projects proposed for this department yet.</t>
+        </p>
+    </template>
+
+    <!-- 9. Elections & Projects Page -->
+    <template id="born_elections_template" name="Born Elections Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'ÉLECTIONS &amp; PROJETS' if is_fr else 'ELECTIONS &amp; PROJECTS'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <h3 class="h4 fw-bold mb-3">
+                    <i class="fa fa-bullhorn text-info me-2"/>
+                    <t t-if="is_fr">Élections des Délégués</t>
+                    <t t-else="">Class President &amp; Representative Voting</t>
+                </h3>
+                <div class="row g-3 mb-5" t-if="elections">
+                    <t t-foreach="elections" t-as="election">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm rounded-4">
+                                <div class="card-header bg-info bg-opacity-10 d-flex justify-content-between align-items-center py-3">
+                                    <h5 class="mb-0 fw-bold" t-esc="election.name"/>
+                                    <span class="badge bg-info text-dark" t-esc="election.level"/>
+                                </div>
+                                <div class="card-body p-4">
+                                    <p class="small text-muted mb-3">
+                                        <t t-if="is_fr">Total des votes :</t><t t-else="">Total Votes:</t>
+                                        <strong t-esc="election.total_votes"/>
+                                        <t t-if="election.batch_id"> • <strong t-esc="election.batch_id.name"/></t>
+                                        <t t-if="election.course_id"> • <strong t-esc="election.course_id.name"/></t>
+                                    </p>
+                                    <div class="list-group list-group-flush" t-if="election.candidate_ids">
+                                        <t t-foreach="election.candidate_ids" t-as="cand">
+                                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div>
+                                                    <div class="fw-semibold" t-esc="cand.student_id.name"/>
+                                                    <small class="text-muted" t-if="cand.manifesto" t-esc="cand.manifesto"/>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge bg-secondary" t-esc="cand.vote_count"/>
+                                                    <form t-attf-action="/born/#{department.id}/election/#{election.id}/vote/#{cand.id}" method="post" class="m-0">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <button type="submit" class="btn btn-outline-primary rounded-pill px-3 py-2">
+                                                            <t t-if="is_fr">Voter</t><t t-else="">Vote</t>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <p class="text-muted small mb-0" t-if="not election.candidate_ids">
+                                        <t t-if="is_fr">Aucun candidat inscrit.</t>
+                                        <t t-else="">No candidates registered yet.</t>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <p class="text-muted mb-5" t-if="not elections">
+                    <t t-if="is_fr">Aucune élection active pour ce département.</t>
+                    <t t-else="">No active elections for this department right now.</t>
+                </p>
+
+                <h3 id="side-projects" class="h4 fw-bold mb-3">
+                    <i class="fa fa-lightbulb-o text-warning me-2"/>
+                    <t t-if="is_fr">Projets Étudiants &amp; Votes</t>
+                    <t t-else="">Side-Project Showcase &amp; Voting</t>
+                </h3>
+                <t t-set="next_page" t-value="'elections'"/>
+                <t t-call="born.born_projects_grid"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- 10. Dedicated Side-Projects Page -->
+    <template id="born_projects_template" name="Born Side Projects Page">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'PROJETS ÉTUDIANTS' if is_fr else 'SIDE-PROJECT SHOWCASE'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <div class="container-fluid px-4 px-lg-5 py-4">
+                <t t-set="next_page" t-value="'projects'"/>
+                <t t-call="born.born_projects_grid"/>
+            </div>
+        </t>
+    </template>
+    <!-- 11. Separate ENPO University Campus Map (OpenStreetMap + MapLibre/mapcn style) -->
+    <template id="born_univ_map_template" name="Born University Map">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'ENPO — PLAN DE L\'UNIVERSITÉ' if is_fr else 'ENPO — FULL UNIVERSITY MAP'"/>
+        <t t-set="back_url" t-value="'/born?lang=%s' % lang"/>
+        <t t-set="language_url" t-value="'/born/language'"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+            <style>
+                .mapcn-marker {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 6px 12px;
+                    border-radius: 9999px;
+                    border: 2px solid #18181b;
+                    font-weight: 700;
+                    font-size: 13px;
+                    color: #18181b;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+                    white-space: nowrap;
+                }
+                .leaflet-popup-content-wrapper {
+                    border-radius: 14px !important;
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18) !important;
+                    border: 1px solid #e4e4e7;
+                }
+            </style>
+            <div class="container-fluid p-3 p-lg-4 flex-grow-1 d-flex flex-column">
+                <div class="row g-3 flex-grow-1">
+                    <!-- Left Sidebar: ENPO Departments -->
+                    <div class="col-lg-3 d-flex flex-column gap-2">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                            <div class="fw-bold fs-5 mb-1">ENPO Oran</div>
+                            <div class="small text-muted">
+                                <t t-if="is_fr">École Nationale Polytechnique d'Oran</t>
+                                <t t-else="">National Polytechnic School of Oran</t>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 overflow-auto" style="max-height: 62vh;">
+                            <t t-foreach="markers" t-as="m">
+                                <button type="button" class="card born-touch-card border-0 shadow-sm rounded-4 text-start p-3 bg-white enpo-fly-btn" t-att-data-lng="m['lng']" t-att-data-lat="m['lat']">
+                                    <div class="d-flex align-items-center justify-content-between w-100">
+                                        <div>
+                                            <div class="fw-bold text-dark" t-esc="m['name']"/>
+                                            <span class="badge bg-dark text-warning mt-1" t-esc="m['code']"/>
+                                        </div>
+                                        <i class="fa fa-location-arrow text-warning fa-lg"/>
+                                    </div>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Right: Full OpenStreetMap + Leaflet Map -->
+                    <div class="col-lg-9 d-flex">
+                        <div id="enpo-univ-map" class="w-100 rounded-4 shadow-sm border" style="height: 72vh; min-height: 420px;" t-att-data-center="center_json" t-att-data-markers="markers_json"/>
+                    </div>
+                </div>
+            </div>
+            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            <script>
+                (function () {
+                    var initMap = function () {
+                        var mapEl = document.getElementById('enpo-univ-map');
+                        if (!mapEl || typeof L === 'undefined') {
+                            return;
+                        }
+                        var center = JSON.parse(mapEl.dataset.center);
+                        var markers = JSON.parse(mapEl.dataset.markers);
+                    var map = L.map('enpo-univ-map').setView([center[1], center[0]], 17);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: 'OpenStreetMap'
+                    }).addTo(map);
+
+                    markers.forEach(function (m) {
+                        var icon = L.divIcon({
+                            className: '',
+                            html: '<div class="mapcn-marker" style="background-color:' + m.color + ';">' + m.code + '</div>',
+                            iconSize: [64, 32],
+                            iconAnchor: [32, 16]
+                        });
+                        var popupHtml = '<div style="min-width:180px;">' +
+                            '<div style="font-weight:700;font-size:15px;margin-bottom:4px;">' + m.name + '</div>' +
+                            '<div style="font-size:12px;color:#52525b;margin-bottom:10px;">ENPO • ' + m.code + '</div>' +
+                            '<a href="' + m.url + '" class="btn btn-sm btn-dark text-warning fw-bold rounded-pill w-100">Open Born</a>' +
+                            '</div>';
+                        L.marker([m.lat, m.lng], { icon: icon }).addTo(map).bindPopup(popupHtml);
+                    });
+
+                    document.querySelectorAll('.enpo-fly-btn').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            map.flyTo([parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng)], 18);
+                        });
+                    });
+                    };
+                    if (document.readyState === 'complete') {
+                        initMap();
+                    } else {
+                        window.addEventListener('load', initMap);
+                    }
+                })();
+            </script>
+        </t>
+    </template>
+
+    <!-- 12. Department Map (OpenStreetMap + MapLibre/mapcn style) -->
+    <template id="born_dept_map_template" name="Born Department Map">
+        <t t-set="is_fr" t-value="lang == 'fr'"/>
+        <t t-set="page_title" t-value="'PLAN DU DÉPARTEMENT' if is_fr else 'DEPARTMENT MAP'"/>
+        <t t-set="back_url" t-value="'/born/%s?lang=%s' % (department.id, lang)"/>
+        <t t-set="middle_style" t-value="'background-color: #F4F5F7; justify-content: flex-start;'"/>
+        <t t-call="born.born_kiosk_shell">
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+            <style>
+                .mapcn-room-pin {
+                    display: inline-block;
+                    padding: 5px 10px;
+                    border-radius: 9999px;
+                    border: 2px solid #18181b;
+                    font-weight: 700;
+                    font-size: 12px;
+                    color: #18181b;
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+                    white-space: nowrap;
+                }
+            </style>
+            <div class="container-fluid p-3 p-lg-4 flex-grow-1 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fa fa-map-marker text-warning me-2"/>
+                        <span t-esc="department.name"/> —
+                        <t t-if="is_fr">Plan OpenStreetMap</t>
+                        <t t-else="">OpenStreetMap View</t>
+                    </h4>
+                    <a t-attf-href="/born/map?lang=#{lang}" class="btn btn-dark text-warning rounded-pill px-4 py-2 fw-semibold born-touch-card">
+                        <i class="fa fa-map me-2"/>
+                        <t t-if="is_fr">Plan ENPO</t>
+                        <t t-else="">Full ENPO Map</t>
+                    </a>
+                </div>
+                <div id="enpo-dept-map" class="w-100 rounded-4 shadow-sm border" style="height: 68vh; min-height: 400px;" t-att-data-center="center_json" t-att-data-rooms="rooms_json"/>
+            </div>
+            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            <script>
+                (function () {
+                    var initDeptMap = function () {
+                        var mapEl = document.getElementById('enpo-dept-map');
+                        if (!mapEl || typeof L === 'undefined') {
+                            return;
+                        }
+                        var center = JSON.parse(mapEl.dataset.center);
+                        var rooms = JSON.parse(mapEl.dataset.rooms);
+                    var map = L.map('enpo-dept-map').setView([center[1], center[0]], 18);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: 'OpenStreetMap'
+                    }).addTo(map);
+
+                    rooms.forEach(function (r) {
+                        var icon = L.divIcon({
+                            className: '',
+                            html: '<div class="mapcn-room-pin" style="background-color:' + r.color + ';">' + r.label + '</div>',
+                            iconSize: [110, 28],
+                            iconAnchor: [55, 14]
+                        });
+                        L.marker([r.lat, r.lng], { icon: icon }).addTo(map);
+                    });
+                    };
+                    if (document.readyState === 'complete') {
+                        initDeptMap();
+                    } else {
+                        window.addEventListener('load', initDeptMap);
+                    }
+                })();
+            </script>
+        </t>
+    </template>
+</odoo>

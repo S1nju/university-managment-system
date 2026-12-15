@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="enpo_dept_gm" model="op.department">
+            <field name="name">Génie Mécanique</field>
+            <field name="code">GM</field>
+        </record>
+        <record id="enpo_dept_ge" model="op.department">
+            <field name="name">Génie Électrique</field>
+            <field name="code">GE</field>
+        </record>
+        <record id="enpo_dept_gp" model="op.department">
+            <field name="name">Génie des Procédés</field>
+            <field name="code">GP</field>
+        </record>
+        <record id="enpo_dept_gc" model="op.department">
+            <field name="name">Génie Civil</field>
+            <field name="code">GC</field>
+        </record>
+        <record id="enpo_dept_gs" model="op.department">
+            <field name="name">Génie des Systèmes</field>
+            <field name="code">GS</field>
+        </record>
+        <record id="enpo_dept_info" model="op.department">
+            <field name="name">Informatique</field>
+            <field name="code">INFO</field>
+        </record>
+        <record id="enpo_dept_cp" model="op.department">
+            <field name="name">Classes Préparatoires</field>
+            <field name="code">CP</field>
+        </record>
+    </data>
+</odoo>
