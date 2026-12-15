@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="campus_jobs_page" name="ENPO Side Jobs — LinkedIn Style">
+        <t t-call="openeducat_student_jobs.campus_layout">
+            <div class="container py-4">
+                <t t-if="msg">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert"><t t-esc="msg"/></div>
+                </t>
+                <t t-if="err">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert"><t t-esc="err"/></div>
+                </t>
+
+                <!-- Search & Filter Bar -->
+                <div class="enpo-glass-card p-3 mb-4">
+                    <form action="/campus/jobs" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-4">
+                            <input type="text" name="q" t-att-value="filter_q" class="form-control" placeholder="Search job title, company, skills..."/>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="dept_id" class="form-select">
+                                <option value="">All Departments</option>
+                                <t t-foreach="departments" t-as="d">
+                                    <option t-att-value="d.id" t-att-selected="filter_dept_id == d.id">
+                                        <t t-esc="d.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="schedule" class="form-select">
+                                <option value="">Any Schedule</option>
+                                <option value="part_time" t-att-selected="filter_schedule == 'part_time'">Part-Time</option>
+                                <option value="weekend" t-att-selected="filter_schedule == 'weekend'">Weekends Only</option>
+                                <option value="evening" t-att-selected="filter_schedule == 'evening'">Evenings</option>
+                                <option value="flexible" t-att-selected="filter_schedule == 'flexible'">Flexible / Remote</option>
+                                <option value="internship" t-att-selected="filter_schedule == 'internship'">Internship</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button type="submit" class="btn btn-primary fw-semibold">Filter Jobs</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 2-Pane LinkedIn-Style Layout -->
+                <div class="row g-4">
+                    <!-- Left Pane: Job List -->
+                    <div class="col-lg-5">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-muted small text-uppercase">
+                                <t t-esc="len(jobs)"/> Matching Side Jobs
+                            </span>
+                            <t t-if="student">
+                                <span class="badge bg-info text-dark">Filtered for your ENPO track</span>
+                            </t>
+                        </div>
+
+                        <t t-if="not jobs">
+                            <div class="enpo-glass-card p-4 text-center text-muted">
+                                No approved side jobs match your current filters.
+                            </div>
+                        </t>
+
+                        <div class="d-flex flex-column gap-3">
+                            <t t-foreach="jobs" t-as="job">
+                                <a t-attf-href="/campus/jobs/#{job.id}?dept_id=#{filter_dept_id or ''}&amp;schedule=#{filter_schedule}&amp;q=#{filter_q}"
+                                   t-attf-class="enpo-job-item #{selected_job and selected_job.id == job.id and 'active' or ''}">
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <div class="enpo-avatar-badge">
+                                            <t t-esc="(job.company_id.name or 'E')[:2].upper()"/>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <h6 class="fw-bold mb-1"><t t-esc="job.name"/></h6>
+                                                <t t-if="job.id in applied_job_ids">
+                                                    <span class="badge bg-success">Applied</span>
+                                                </t>
+                                            </div>
+                                            <div class="small text-muted mb-2">
+                                                <t t-esc="job.company_id.name"/> • <t t-esc="job.location"/>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <span class="badge bg-primary-subtle text-primary">
+                                                    <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
+                                                </span>
+                                                <t t-if="job.compensation">
+                                                    <span class="badge bg-light text-dark border"><t t-esc="job.compensation"/></span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Right Pane: Selected Job Details & Apply -->
+                    <div class="col-lg-7">
+                        <t t-if="selected_job">
+                            <div class="enpo-glass-card p-4 position-sticky" style="top: 76px;">
+                                <div class="d-flex gap-3 align-items-center mb-3">
+                                    <div class="enpo-avatar-badge" style="width: 58px; height: 58px; font-size: 1.3rem;">
+                                        <t t-esc="(selected_job.company_id.name or 'E')[:2].upper()"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="h4 fw-bold mb-1"><t t-esc="selected_job.name"/></h3>
+                                        <div class="text-muted">
+                                            <strong><t t-esc="selected_job.company_id.name"/></strong>
+                                            • <t t-esc="selected_job.location"/>
+                                            • <span class="badge bg-success-subtle text-success">Verified Partner</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mb-4 p-3 rounded-3 bg-light">
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Schedule Type</div>
+                                        <div class="fw-semibold">
+                                            <t t-esc="dict(selected_job._fields['schedule_type'].selection).get(selected_job.schedule_type)"/>
+                                            (<t t-esc="selected_job.hours_per_week"/>h/week)
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Time Slot</div>
+                                        <div class="fw-semibold"><t t-esc="selected_job.time_slot or 'Flexible'"/></div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Compensation</div>
+                                        <div class="fw-semibold"><t t-esc="selected_job.compensation or 'Negotiable'"/></div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="small text-muted">Assigned Departments</div>
+                                        <div class="fw-semibold">
+                                            <t t-esc="', '.join(selected_job.department_ids.mapped('code')) or 'All'"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold">About the Role</h6>
+                                <p class="mb-3"><t t-esc="selected_job.description"/></p>
+
+                                <t t-if="selected_job.target_profile_ids">
+                                    <h6 class="fw-bold">Target Student Profiles</h6>
+                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                        <t t-foreach="selected_job.target_profile_ids" t-as="prof">
+                                            <span class="badge bg-primary-subtle text-primary"><t t-esc="prof.name"/></span>
+                                        </t>
+                                    </div>
+                                </t>
+
+                                <t t-if="selected_job.course_ids">
+                                    <h6 class="fw-bold">Eligible Specialties</h6>
+                                    <div class="d-flex flex-wrap gap-1 mb-4">
+                                        <t t-foreach="selected_job.course_ids" t-as="crs">
+                                            <span class="badge bg-light text-dark border"><t t-esc="crs.name"/></span>
+                                        </t>
+                                    </div>
+                                </t>
+
+                                <hr/>
+                                <t t-if="student">
+                                    <t t-if="selected_job.id in applied_job_ids">
+                                        <div class="alert alert-success mb-0">
+                                            You have already applied to this position. Track its status in <a href="/campus/profile" class="alert-link">My Profile</a>.
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <h6 class="fw-bold mb-2">Easy Apply</h6>
+                                        <form action="/campus/job/apply" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="job_id" t-att-value="selected_job.id"/>
+                                            <div class="mb-2">
+                                                <textarea name="motivation" class="form-control" rows="3"
+                                                          placeholder="Share your availability and why you're a great fit..." required="required"></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                                                Submit Application
+                                            </button>
+                                        </form>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <a href="/web/login?redirect=/campus/jobs" class="btn btn-primary rounded-pill px-4">
+                                        Sign In as Student to Apply
+                                    </a>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

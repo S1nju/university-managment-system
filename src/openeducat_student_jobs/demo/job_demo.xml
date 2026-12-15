@@ -3,72 +3,99 @@
     <data noupdate="1">
         <!-- Target Profiles -->
         <record id="job_profile_dev" model="op.student.job.profile">
-            <field name="name">Software Developer</field>
+            <field name="name">Software &amp; AI Developer</field>
             <field name="color">1</field>
         </record>
         <record id="job_profile_data" model="op.student.job.profile">
-            <field name="name">Data Analyst</field>
+            <field name="name">Data &amp; Systems Analyst</field>
             <field name="color">2</field>
+        </record>
+        <record id="job_profile_embedded" model="op.student.job.profile">
+            <field name="name">Embedded &amp; IoT Engineer</field>
+            <field name="color">3</field>
         </record>
         <record id="job_profile_tutor" model="op.student.job.profile">
             <field name="name">Academic Tutor</field>
-            <field name="color">3</field>
-        </record>
-        <record id="job_profile_design" model="op.student.job.profile">
-            <field name="name">UI/UX Designer</field>
             <field name="color">4</field>
         </record>
 
-        <!-- Partner Companies -->
+        <!-- ENPO Partner Companies -->
         <record id="demo_company_tech" model="op.partner.company">
-            <field name="name">Atlas Tech Solutions</field>
-            <field name="industry">Software &amp; AI</field>
-            <field name="registration_number">RC-2026-00412</field>
-            <field name="email">hr@atlastech.example.com</field>
-            <field name="phone">+213 555 010 200</field>
-            <field name="website">https://atlastech.example.com</field>
-            <field name="address">Cyberparc, Sidi Abdellah</field>
-            <field name="description">Building cloud and AI products with university talent.</field>
+            <field name="name">Oran Tech Hub</field>
+            <field name="industry">Software, Cloud &amp; AI</field>
+            <field name="registration_number">RC-31-2026-00412</field>
+            <field name="email">talent@orantechhub.dz</field>
+            <field name="phone">+213 41 55 01 20</field>
+            <field name="website">https://orantechhub.dz</field>
+            <field name="address">Es-Senia Technopole, Oran</field>
+            <field name="description">Partnering with ENPO Oran students on part-time AI, cloud, and software engineering projects.</field>
+            <field name="state">validated</field>
+        </record>
+
+        <record id="demo_company_sonatrach" model="op.partner.company">
+            <field name="name">Sonatrach Digital Lab — Oran</field>
+            <field name="industry">Energy &amp; Industrial Automation</field>
+            <field name="registration_number">RC-31-2026-00901</field>
+            <field name="email">campus@digital-lab.dz</field>
+            <field name="phone">+213 41 55 88 00</field>
+            <field name="address">Bir El Djir, Oran</field>
+            <field name="description">Industrial IoT, telemetry, and predictive maintenance lab hiring ENPO engineering students.</field>
             <field name="state">validated</field>
         </record>
 
         <record id="demo_company_pending" model="op.partner.company">
-            <field name="name">Nova Digital Agency</field>
-            <field name="industry">Digital Marketing</field>
-            <field name="registration_number">RC-2026-00881</field>
-            <field name="email">jobs@novadigital.example.com</field>
-            <field name="phone">+213 555 019 300</field>
-            <field name="description">Creative agency looking for student part-time designers.</field>
+            <field name="name">Mediterranée Design Studio</field>
+            <field name="industry">Product &amp; CAD Design</field>
+            <field name="registration_number">RC-31-2026-00881</field>
+            <field name="email">jobs@meddesign.dz</field>
+            <field name="phone">+213 41 55 19 30</field>
+            <field name="description">CAD &amp; product prototyping studio awaiting ENPO admin validation.</field>
             <field name="state">draft</field>
         </record>
 
-        <!-- Approved & Filtered Side Jobs -->
+        <!-- Approved & ENPO-Targeted Side Jobs -->
         <record id="demo_job_python" model="op.student.job">
-            <field name="name">Part-Time Python &amp; Odoo Assistant</field>
+            <field name="name">Part-Time AI &amp; Python Research Assistant</field>
             <field name="company_id" ref="demo_company_tech"/>
-            <field name="description">Assist our engineering team with Python scripts, automated testing, and data pipelines. Great fit alongside university classes.</field>
+            <field name="description">Join our Oran AI squad to build LLM evaluation pipelines and FastAPI microservices. Schedule adapts around ENPO exam weeks.</field>
             <field name="schedule_type">part_time</field>
-            <field name="time_slot">Mon &amp; Wed 14:00 - 18:00 (Flexible around exams)</field>
+            <field name="time_slot">Mon &amp; Wed 14:00 - 18:00 (Flexible)</field>
             <field name="hours_per_week">12</field>
-            <field name="location">Hybrid / Remote</field>
-            <field name="compensation">2,000 DZD / hour</field>
+            <field name="location">Es-Senia / Remote</field>
+            <field name="compensation">2,200 DZD / hour</field>
             <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
-            <field name="department_ids" eval="[(6, 0, [ref('openeducat_core.op_department_1')])]"/>
-            <field name="course_ids" eval="[(6, 0, [ref('openeducat_core.op_course_1')])]"/>
+            <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
+            <field name="course_ids" eval="[(6, 0, [ref('enpo_course_ia')])]"/>
             <field name="state">approved</field>
         </record>
 
-        <record id="demo_job_weekend_tutor" model="op.student.job">
-            <field name="name">Weekend Coding Bootcamp Mentor</field>
+        <record id="demo_job_cyber" model="op.student.job">
+            <field name="name">Weekend SOC &amp; Network Security Analyst</field>
             <field name="company_id" ref="demo_company_tech"/>
-            <field name="description">Help beginner students with C and Python fundamentals during weekend workshops.</field>
+            <field name="description">Monitor SIEM alerts, audit firewall rules, and assist with penetration testing reports every weekend.</field>
             <field name="schedule_type">weekend</field>
-            <field name="time_slot">Saturdays 09:00 - 13:00</field>
-            <field name="hours_per_week">4</field>
-            <field name="location">On-site Campus Hub</field>
-            <field name="compensation">15,000 DZD / month</field>
-            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_tutor'), ref('job_profile_dev')])]"/>
-            <field name="department_ids" eval="[(6, 0, [ref('openeducat_core.op_department_1')])]"/>
+            <field name="time_slot">Saturdays 09:00 - 15:00</field>
+            <field name="hours_per_week">6</field>
+            <field name="location">Hybrid — Oran</field>
+            <field name="compensation">25,000 DZD / month</field>
+            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_dev'), ref('job_profile_data')])]"/>
+            <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_cs')])]"/>
+            <field name="course_ids" eval="[(6, 0, [ref('enpo_course_sec'), ref('enpo_course_ia')])]"/>
+            <field name="state">approved</field>
+        </record>
+
+        <record id="demo_job_iot" model="op.student.job">
+            <field name="name">Industrial IoT &amp; PLC Telemetry Assistant</field>
+            <field name="company_id" ref="demo_company_sonatrach"/>
+            <field name="description">Support sensor calibration and Modbus/MQTT data collection for our Bir El Djir pilot unit.</field>
+            <field name="schedule_type">evening</field>
+            <field name="time_slot">Tue &amp; Thu 16:30 - 19:30</field>
+            <field name="hours_per_week">8</field>
+            <field name="location">Bir El Djir, Oran</field>
+            <field name="compensation">30,000 DZD / month</field>
+            <field name="target_profile_ids" eval="[(6, 0, [ref('job_profile_embedded')])]"/>
+            <field name="department_ids" eval="[(6, 0, [ref('enpo_dept_ee'), ref('enpo_dept_me')])]"/>
+            <field name="course_ids" eval="[(6, 0, [ref('enpo_course_auto')])]"/>
             <field name="state">approved</field>
         </record>
 

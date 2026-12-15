@@ -1,3 +1,4 @@
+from urllib.parse import quote_plus
 from odoo import http
 from odoo.http import request
 
@@ -11,49 +12,76 @@ class CampusHubController(http.Controller):
             [('user_id', '=', request.env.uid)], limit=1)
 
     @http.route(['/campus'], type='http', auth='public', website=True)
-    def campus_landing(self, msg=None, err=None, **kwargs):
+    def campus_landing(self, **kwargs):
         student = self._get_current_student()
+        Department = request.env['op.department'].sudo()
+        Course = request.env['op.course'].sudo()
+        Student = request.env['op.student'].sudo()
         Job = request.env['op.student.job'].sudo()
         Election = request.env['op.student.election'].sudo()
-        Problem = request.env['op.student.problem'].sudo()
         Company = request.env['op.partner.company'].sudo()
-        Profile = request.env['op.student.job.profile'].sudo()
+
+        departments = Department.search([('code', 'in', ['GIMA', 'GE', 'GM', 'GP', 'CPST'])])
+        if not departments:
+            departments = Department.search([], limit=6)
+        courses = Course.search([])
+
+        return request.render('openeducat_student_jobs.campus_landing_page', {
+            'active_nav': 'home',
+            'student': student,
+            'departments': departments,
+            'courses': courses,
+            'stats': {
+                'departments': Department.search_count([]),
+                'specialties': Course.search_count([]),
+                'students': Student.search_count([]),
+                'jobs': Job.search_count([('state', '=', 'approved')]),
+                'elections': Election.search_count([('state', '=', 'active')]),
+                'companies': Company.search_count([('state', '=', 'validated')]),
+            },
+        })
+
+    @http.route(['/campus/jobs', '/campus/jobs/<int:job_id>'], type='http', auth='public', website=True)
+    def campus_jobs(self, job_id=None, dept_id=None, schedule=None, q='', msg=None, err=None, **kwargs):
+        student = self._get_current_student()
+        Job = request.env['op.student.job'].sudo()
+        Department = request.env['op.department'].sudo()
 
         approved_jobs = Job.search([('state', '=', 'approved')])
         if student:
             jobs = approved_jobs.filtered(lambda j: j.is_job_matching_student(student))
             applied_job_ids = set(student.job_application_ids.mapped('job_id').ids)
-            active_elections = Election.search([('state', '=', 'active')]).filtered(
-                lambda e: e.is_student_eligible(student))
-            voted_election_ids = set(
-                request.env['op.student.election.vote'].sudo().search([
-                    ('voter_id', '=', student.id),
-                    ('election_id', 'in', active_elections.ids),
-                ]).mapped('election_id').ids)
-            problems = Problem.search([
-                '|', '|',
-                ('reporter_id', '=', student.id),
-                ('promo_head_ids', 'in', [student.id]),
-                ('school_head_ids', 'in', [student.id]),
-            ])
         else:
             jobs = approved_jobs
             applied_job_ids = set()
-            active_elections = Election.search([('state', '=', 'active')])
-            voted_election_ids = set()
-            problems = Problem.browse()
 
-        my_company = Company.search([('user_id', '=', request.env.uid)], limit=1) if not request.env.user._is_public() else Company.browse()
+        if dept_id and str(dept_id).isdigit():
+            did = int(dept_id)
+            jobs = jobs.filtered(lambda j: did in j.department_ids.ids or not j.department_ids)
+        if schedule:
+            jobs = jobs.filtered(lambda j: j.schedule_type == schedule)
+        if q:
+            ql = q.lower()
+            jobs = jobs.filtered(
+                lambda j: ql in (j.name or '').lower()
+                or ql in (j.company_id.name or '').lower()
+                or ql in (j.description or '').lower()
+            )
 
-        return request.render('openeducat_student_jobs.campus_landing_page', {
+        selected_job = Job.browse(job_id) if job_id else jobs[:1]
+        if selected_job and selected_job not in jobs:
+            selected_job = jobs[:1]
+
+        return request.render('openeducat_student_jobs.campus_jobs_page', {
+            'active_nav': 'jobs',
             'student': student,
             'jobs': jobs,
+            'selected_job': selected_job,
             'applied_job_ids': applied_job_ids,
-            'active_elections': active_elections,
-            'voted_election_ids': voted_election_ids,
-            'problems': problems,
-            'my_company': my_company,
-            'job_profiles': Profile.search([]),
+            'departments': Department.search([]),
+            'filter_dept_id': int(dept_id) if dept_id and str(dept_id).isdigit() else 0,
+            'filter_schedule': schedule or '',
+            'filter_q': q,
             'msg': msg,
             'err': err,
         })
@@ -62,40 +90,85 @@ class CampusHubController(http.Controller):
     def campus_job_apply(self, job_id=None, motivation='', **kwargs):
         student = self._get_current_student()
         if not student:
-            return request.redirect('/campus?err=No+student+profile+linked+to+your+account')
+            return request.redirect('/campus/jobs?err=No+student+profile+linked+to+your+account')
         try:
             job = request.env['op.student.job'].sudo().browse(int(job_id))
             if not job.exists() or not job.is_job_matching_student(student):
-                return request.redirect('/campus?err=Job+is+not+available+for+your+department/specialty')
+                return request.redirect('/campus/jobs?err=Job+is+not+available+for+your+department/specialty')
             request.env['op.student.job.application'].sudo().create({
                 'job_id': job.id,
                 'student_id': student.id,
                 'motivation': motivation or 'Interested in this position.',
             })
-            return request.redirect('/campus?msg=Application+submitted+successfully')
+            return request.redirect(f'/campus/jobs/{job.id}?msg=Application+submitted+successfully')
         except Exception as e:
-            return request.redirect(f'/campus?err={e}')
+            return request.redirect(f'/campus/jobs?err={quote_plus(str(e))}')
+
+    @http.route(['/campus/elections'], type='http', auth='public', website=True)
+    def campus_elections(self, msg=None, err=None, **kwargs):
+        student = self._get_current_student()
+        Election = request.env['op.student.election'].sudo()
+        all_active = Election.search([('state', '=', 'active')])
+        if student:
+            active_elections = all_active.filtered(lambda e: e.is_student_eligible(student))
+            voted_election_ids = set(
+                request.env['op.student.election.vote'].sudo().search([
+                    ('voter_id', '=', student.id),
+                    ('election_id', 'in', active_elections.ids),
+                ]).mapped('election_id').ids)
+        else:
+            active_elections = all_active
+            voted_election_ids = set()
+
+        return request.render('openeducat_student_jobs.campus_elections_page', {
+            'active_nav': 'elections',
+            'student': student,
+            'active_elections': active_elections,
+            'closed_elections': Election.search([('state', '=', 'closed')], limit=6),
+            'voted_election_ids': voted_election_ids,
+            'msg': msg,
+            'err': err,
+        })
 
     @http.route(['/campus/election/vote'], type='http', auth='user', website=True, methods=['POST'])
     def campus_election_vote(self, election_id=None, candidate_id=None, **kwargs):
         student = self._get_current_student()
         if not student:
-            return request.redirect('/campus?err=No+student+profile+linked+to+your+account')
+            return request.redirect('/campus/elections?err=No+student+profile+linked+to+your+account')
         try:
             request.env['op.student.election.vote'].sudo().create({
                 'election_id': int(election_id),
                 'voter_id': student.id,
                 'candidate_id': int(candidate_id),
             })
-            return request.redirect('/campus?msg=Your+vote+has+been+recorded')
+            return request.redirect('/campus/elections?msg=Your+vote+has+been+recorded')
         except Exception as e:
-            return request.redirect(f'/campus?err={e}')
+            return request.redirect(f'/campus/elections?err={quote_plus(str(e))}')
+
+    @http.route(['/campus/problems'], type='http', auth='user', website=True)
+    def campus_problems(self, msg=None, err=None, **kwargs):
+        student = self._get_current_student()
+        Problem = request.env['op.student.problem'].sudo()
+        problems = Problem.search([
+            '|', '|',
+            ('reporter_id', '=', student.id),
+            ('promo_head_ids', 'in', [student.id]),
+            ('school_head_ids', 'in', [student.id]),
+        ]) if student else Problem.browse()
+
+        return request.render('openeducat_student_jobs.campus_problems_page', {
+            'active_nav': 'problems',
+            'student': student,
+            'problems': problems,
+            'msg': msg,
+            'err': err,
+        })
 
     @http.route(['/campus/problem/report'], type='http', auth='user', website=True, methods=['POST'])
     def campus_problem_report(self, name='', category='academic', priority='1', description='', **kwargs):
         student = self._get_current_student()
         if not student or not student.is_representative:
-            return request.redirect('/campus?err=Only+elected+representatives+can+report+problems')
+            return request.redirect('/campus/problems?err=Only+elected+representatives+can+report+problems')
         try:
             request.env['op.student.problem'].sudo().create({
                 'name': name,
@@ -104,9 +177,22 @@ class CampusHubController(http.Controller):
                 'description': description,
                 'reporter_id': student.id,
             })
-            return request.redirect('/campus?msg=Problem+reported+and+routed+to+administrators')
+            return request.redirect('/campus/problems?msg=Problem+reported+and+routed+to+administrators')
         except Exception as e:
-            return request.redirect(f'/campus?err={e}')
+            return request.redirect(f'/campus/problems?err={quote_plus(str(e))}')
+
+    @http.route(['/campus/company'], type='http', auth='user', website=True)
+    def campus_company(self, msg=None, err=None, **kwargs):
+        student = self._get_current_student()
+        Company = request.env['op.partner.company'].sudo()
+        my_company = Company.search([('user_id', '=', request.env.uid)], limit=1)
+        return request.render('openeducat_student_jobs.campus_company_page', {
+            'active_nav': 'company',
+            'student': student,
+            'my_company': my_company,
+            'msg': msg,
+            'err': err,
+        })
 
     @http.route(['/campus/company/register'], type='http', auth='user', website=True, methods=['POST'])
     def campus_company_register(self, name='', industry='', email='', phone='', website_url='', description='', **kwargs):
@@ -121,9 +207,9 @@ class CampusHubController(http.Controller):
                 'user_id': request.env.uid,
                 'state': 'draft',
             })
-            return request.redirect('/campus?msg=Company+registered+and+awaiting+admin+validation')
+            return request.redirect('/campus/company?msg=Company+registered+and+awaiting+admin+validation')
         except Exception as e:
-            return request.redirect(f'/campus?err={e}')
+            return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
 
     @http.route(['/campus/job/post'], type='http', auth='user', website=True, methods=['POST'])
     def campus_job_post(self, name='', schedule_type='part_time', time_slot='', hours_per_week='10',
@@ -133,7 +219,7 @@ class CampusHubController(http.Controller):
             ('state', '=', 'validated'),
         ], limit=1)
         if not company:
-            return request.redirect('/campus?err=Only+validated+companies+can+post+jobs')
+            return request.redirect('/campus/company?err=Only+validated+companies+can+post+jobs')
         try:
             request.env['op.student.job'].sudo().create({
                 'name': name,
@@ -142,10 +228,18 @@ class CampusHubController(http.Controller):
                 'time_slot': time_slot,
                 'hours_per_week': float(hours_per_week or 10),
                 'compensation': compensation,
-                'location': location or 'Hybrid',
+                'location': location or 'Oran / Hybrid',
                 'description': description,
                 'state': 'submitted',
             })
-            return request.redirect('/campus?msg=Job+submitted+for+university+admin+validation')
+            return request.redirect('/campus/company?msg=Job+submitted+for+university+admin+validation')
         except Exception as e:
-            return request.redirect(f'/campus?err={e}')
+            return request.redirect(f'/campus/company?err={quote_plus(str(e))}')
+
+    @http.route(['/campus/profile'], type='http', auth='user', website=True)
+    def campus_profile(self, **kwargs):
+        student = self._get_current_student()
+        return request.render('openeducat_student_jobs.campus_profile_page', {
+            'active_nav': 'profile',
+            'student': student,
+        })

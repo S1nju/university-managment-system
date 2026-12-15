@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- ENPO Oran Departments -->
+        <record id="enpo_dept_cs" model="op.department">
+            <field name="name">Génie Informatique &amp; Mathématiques Appliquées</field>
+            <field name="code">GIMA</field>
+            <field name="head_id" ref="openeducat_core.op_faculty_1"/>
+        </record>
+
+        <record id="enpo_dept_ee" model="op.department">
+            <field name="name">Génie Électrique</field>
+            <field name="code">GE</field>
+            <field name="head_id" ref="openeducat_core.op_faculty_2"/>
+        </record>
+
+        <record id="enpo_dept_me" model="op.department">
+            <field name="name">Génie Mécanique</field>
+            <field name="code">GM</field>
+            <field name="head_id" ref="openeducat_core.op_faculty_3"/>
+        </record>
+
+        <record id="enpo_dept_gp" model="op.department">
+            <field name="name">Génie des Procédés</field>
+            <field name="code">GP</field>
+            <field name="head_id" ref="openeducat_core.op_faculty_4"/>
+        </record>
+
+        <record id="enpo_dept_cp" model="op.department">
+            <field name="name">Classes Préparatoires (CPST)</field>
+            <field name="code">CPST</field>
+            <field name="head_id" ref="openeducat_core.op_faculty_5"/>
+        </record>
+
+        <!-- ENPO Specialties / Courses -->
+        <record id="enpo_course_ia" model="op.course">
+            <field name="name">Systèmes d'Information &amp; IA</field>
+            <field name="code">GIMA-IA</field>
+            <field name="department_id" ref="enpo_dept_cs"/>
+        </record>
+
+        <record id="enpo_course_sec" model="op.course">
+            <field name="name">Ingénierie Logicielle &amp; Cybersécurité</field>
+            <field name="code">GIMA-SEC</field>
+            <field name="department_id" ref="enpo_dept_cs"/>
+        </record>
+
+        <record id="enpo_course_auto" model="op.course">
+            <field name="name">Automatique &amp; Systèmes</field>
+            <field name="code">GE-AUTO</field>
+            <field name="department_id" ref="enpo_dept_ee"/>
+        </record>
+
+        <record id="enpo_course_telecom" model="op.course">
+            <field name="name">Télécommunications &amp; Réseaux</field>
+            <field name="code">GE-TEL</field>
+            <field name="department_id" ref="enpo_dept_ee"/>
+        </record>
+
+        <record id="enpo_course_meca" model="op.course">
+            <field name="name">Mécatronique</field>
+            <field name="code">GM-MEC</field>
+            <field name="department_id" ref="enpo_dept_me"/>
+        </record>
+
+        <record id="enpo_course_proc" model="op.course">
+            <field name="name">Génie Chimique &amp; Environnement</field>
+            <field name="code">GP-ENV</field>
+            <field name="department_id" ref="enpo_dept_gp"/>
+        </record>
+
+        <record id="enpo_course_cpst1" model="op.course">
+            <field name="name">1ère Année Préparatoire (CPST-1)</field>
+            <field name="code">CPST-1</field>
+            <field name="department_id" ref="enpo_dept_cp"/>
+        </record>
+
+        <!-- ENPO Batches / Classes -->
+        <record id="enpo_batch_ia_a" model="op.batch">
+            <field name="name">ING-3 IA — Groupe A</field>
+            <field name="code">ING3-IA-A</field>
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="start_date">2026-09-15</field>
+            <field name="end_date">2027-06-30</field>
+        </record>
+
+        <record id="enpo_batch_sec_a" model="op.batch">
+            <field name="name">ING-3 Cyber — Groupe A</field>
+            <field name="code">ING3-SEC-A</field>
+            <field name="course_id" ref="enpo_course_sec"/>
+            <field name="start_date">2026-09-15</field>
+            <field name="end_date">2027-06-30</field>
+        </record>
+
+        <record id="enpo_batch_auto_a" model="op.batch">
+            <field name="name">ING-3 Auto — Groupe A</field>
+            <field name="code">ING3-AUTO-A</field>
+            <field name="course_id" ref="enpo_course_auto"/>
+            <field name="start_date">2026-09-15</field>
+            <field name="end_date">2027-06-30</field>
+        </record>
+
+        <!-- Enroll demo student (student@openeducat.com) into ENPO ING-3 IA -->
+        <record id="enpo_student_1_course" model="op.student.course">
+            <field name="student_id" ref="openeducat_core.op_student_1"/>
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="roll_number">ENPO-2026-001</field>
+            <field name="state">running</field>
+        </record>
+
+        <record id="openeducat_core.op_student_1" model="op.student">
+            <field name="representative_level">class</field>
+            <field name="represented_batch_id" ref="enpo_batch_ia_a"/>
+            <field name="represented_course_id" ref="enpo_course_ia"/>
+        </record>
+
+        <!-- ENPO Active Election -->
+        <record id="enpo_election_ia" model="op.student.election">
+            <field name="name">ENPO ING-3 IA — Head of Class Election</field>
+            <field name="level">class</field>
+            <field name="batch_id" ref="enpo_batch_ia_a"/>
+            <field name="course_id" ref="enpo_course_ia"/>
+            <field name="department_id" ref="enpo_dept_cs"/>
+            <field name="state">active</field>
+        </record>
+
+        <record id="enpo_cand_1" model="op.student.election.candidate">
+            <field name="election_id" ref="enpo_election_ia"/>
+            <field name="student_id" ref="openeducat_core.op_student_4"/>
+            <field name="manifesto">24/7 GPU lab access &amp; AI study groups at ENPO.</field>
+        </record>
+
+        <record id="enpo_cand_2" model="op.student.election.candidate">
+            <field name="election_id" ref="enpo_election_ia"/>
+            <field name="student_id" ref="openeducat_core.op_student_5"/>
+            <field name="manifesto">Better exam spacing and industry talks with Oran tech companies.</field>
+        </record>
+    </data>
+</odoo>

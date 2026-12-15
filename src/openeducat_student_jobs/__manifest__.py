@@ -13,12 +13,22 @@
         'views/company_view.xml',
         'views/job_view.xml',
         'views/student_view.xml',
-        'views/campus_templates.xml',
+        'views/campus_layout.xml',
+        'views/campus_landing.xml',
+        'views/campus_jobs.xml',
+        'views/campus_pages.xml',
         'menu/job_menu.xml',
     ],
     'demo': [
+        'demo/enpo_demo.xml',
         'demo/job_demo.xml',
     ],
+    'assets': {
+        'web.assets_frontend': [
+            '/openeducat_student_jobs/static/src/css/campus.css',
+            '/openeducat_student_jobs/static/src/js/campus.js',
+        ],
+    },
     'installable': True,
     'auto_install': False,
     'application': True,

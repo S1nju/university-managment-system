@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="campus_landing_page" name="ENPO Oran Landing Page">
+        <t t-call="openeducat_student_jobs.campus_layout">
+            <!-- Hero Section -->
+            <section class="enpo-hero py-5">
+                <div class="container py-3 position-relative" style="z-index: 2;">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <span class="badge bg-info text-dark mb-3 px-3 py-2 rounded-pill">
+                                École Nationale Polytechnique d'Oran — Maurice Audin
+                            </span>
+                            <h1 class="display-5 fw-bold mb-3">
+                                National Polytechnic School of Oran
+                            </h1>
+                            <p class="lead text-white-50 mb-4">
+                                Empowering engineering students across Oran with transparent student governance, active class &amp; promo elections, direct issue escalation, and university-vetted side jobs.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="/campus/jobs" class="btn btn-info btn-lg fw-semibold rounded-pill px-4">
+                                    Explore Side Jobs
+                                </a>
+                                <a href="/campus/elections" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                                    Vote in Elections
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="row g-3">
+                                <div class="col-6 enpo-stagger">
+                                    <div class="enpo-stat-pill">
+                                        <div class="fs-2 fw-bold"><t t-esc="stats['departments']"/></div>
+                                        <div class="small text-white-50">Engineering Departments</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 enpo-stagger">
+                                    <div class="enpo-stat-pill">
+                                        <div class="fs-2 fw-bold"><t t-esc="stats['specialties']"/></div>
+                                        <div class="small text-white-50">Specialties &amp; Tracks</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 enpo-stagger">
+                                    <div class="enpo-stat-pill">
+                                        <div class="fs-2 fw-bold"><t t-esc="stats['jobs']"/></div>
+                                        <div class="small text-white-50">Verified Side Jobs</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 enpo-stagger">
+                                    <div class="enpo-stat-pill">
+                                        <div class="fs-2 fw-bold"><t t-esc="stats['elections']"/></div>
+                                        <div class="small text-white-50">Active Elections</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actor Portals Section -->
+            <section class="container py-5">
+                <div class="text-center mb-4">
+                    <h2 class="h3 fw-bold">Choose Your Portal</h2>
+                    <p class="text-muted">Dedicated workspaces and actions tailored for every actor at ENPO Oran.</p>
+                </div>
+                <div class="row g-4">
+                    <!-- Student Actor -->
+                    <div class="col-md-6 col-lg-3 enpo-stagger">
+                        <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
+                            <span class="badge bg-primary align-self-start mb-3">Students</span>
+                            <h5 class="fw-bold">Student Space</h5>
+                            <p class="text-muted small mb-4">
+                                Browse side jobs filtered by your ENPO department &amp; specialty, apply in one click, and vote in active elections.
+                            </p>
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="/campus/jobs" class="btn btn-primary btn-sm rounded-pill">Browse Filtered Jobs</a>
+                                <a href="/campus/elections" class="btn btn-outline-primary btn-sm rounded-pill">Active Elections</a>
+                                <a href="/campus/profile" class="btn btn-light btn-sm rounded-pill">My Student Profile</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Elected Representative Actor -->
+                    <div class="col-md-6 col-lg-3 enpo-stagger">
+                        <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
+                            <span class="badge bg-success align-self-start mb-3">Class / Promo / School Heads</span>
+                            <h5 class="fw-bold">Student Representatives</h5>
+                            <p class="text-muted small mb-4">
+                                Report classroom, academic, or campus issues that automatically escalate to Promo Heads, School Head, and HODs.
+                            </p>
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="/campus/problems" class="btn btn-success btn-sm rounded-pill">Report / Track Problems</a>
+                                <a href="/campus/elections" class="btn btn-outline-success btn-sm rounded-pill">View Election Results</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Company Actor -->
+                    <div class="col-md-6 col-lg-3 enpo-stagger">
+                        <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
+                            <span class="badge bg-info text-dark align-self-start mb-3">Partner Companies</span>
+                            <h5 class="fw-bold">Company Portal</h5>
+                            <p class="text-muted small mb-4">
+                                Register your company for ENPO validation and post flexible side jobs with schedules and target student profiles.
+                            </p>
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="/campus/company" class="btn btn-info text-dark fw-semibold btn-sm rounded-pill">Post a Side Job</a>
+                                <a href="/campus/company" class="btn btn-outline-secondary btn-sm rounded-pill">Register Company</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin & HOD Actor -->
+                    <div class="col-md-6 col-lg-3 enpo-stagger">
+                        <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
+                            <span class="badge bg-dark align-self-start mb-3">Admins &amp; HODs</span>
+                            <h5 class="fw-bold">University Administration</h5>
+                            <p class="text-muted small mb-4">
+                                Validate partner companies, assign jobs to departments &amp; specialties, manage elections, and resolve escalated issues.
+                            </p>
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="/odoo" class="btn btn-dark btn-sm rounded-pill">Open Admin Console</a>
+                                <a href="/campus/problems" class="btn btn-outline-dark btn-sm rounded-pill">View Escalated Issues</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ENPO Departments & Specialties Showcase -->
+            <section class="container pb-5">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <h2 class="h3 fw-bold mb-1">ENPO Departments &amp; Specialties</h2>
+                        <p class="text-muted mb-0">Academic structure of the National Polytechnic School of Oran.</p>
+                    </div>
+                    <a href="/campus/jobs" class="btn btn-outline-primary btn-sm rounded-pill">Filter Jobs by Department</a>
+                </div>
+                <div class="row g-4">
+                    <t t-foreach="departments" t-as="dept">
+                        <div class="col-md-6 col-lg-4 enpo-stagger">
+                            <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-primary-subtle text-primary fw-bold"><t t-esc="dept.code"/></span>
+                                    <t t-if="dept.head_id">
+                                        <small class="text-muted">HOD: <t t-esc="dept.head_id.name"/></small>
+                                    </t>
+                                </div>
+                                <h5 class="fw-bold mb-3"><t t-esc="dept.name"/></h5>
+                                <div class="mb-3">
+                                    <div class="small fw-semibold text-muted mb-1">Specialties:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <t t-foreach="courses.filtered(lambda c: c.department_id == dept)" t-as="crs">
+                                            <span class="badge bg-light text-dark border"><t t-esc="crs.name"/></span>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div class="mt-auto">
+                                    <a t-attf-href="/campus/jobs?dept_id=#{dept.id}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                        View Department Jobs
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>
