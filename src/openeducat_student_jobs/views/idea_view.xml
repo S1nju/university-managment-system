@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_student_idea_list" model="ir.ui.view">
+        <field name="name">op.student.idea.list</field>
+        <field name="model">op.student.idea</field>
+        <field name="arch" type="xml">
+            <list string="Student Ideas &amp; Feedback">
+                <field name="name"/>
+                <field name="idea_type"/>
+                <field name="category"/>
+                <field name="student_id"/>
+                <field name="vote_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'open'"
+                       decoration-warning="state == 'under_review'"
+                       decoration-success="state in ('approved', 'implemented')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_op_student_idea_form" model="ir.ui.view">
+        <field name="name">op.student.idea.form</field>
+        <field name="model">op.student.idea</field>
+        <field name="arch" type="xml">
+            <form string="Student Idea &amp; Feedback">
+                <header>
+                    <field name="state" widget="statusbar" clickable="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="idea_type"/>
+                            <field name="category"/>
+                            <field name="student_id"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="vote_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="details" string="Details">
+                            <field name="description"/>
+                        </page>
+                        <page name="response" string="Administration Response">
+                            <field name="admin_response"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_open_op_student_idea_view" model="ir.actions.act_window">
+        <field name="name">Student Ideas &amp; Feedback</field>
+        <field name="res_model">op.student.idea</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

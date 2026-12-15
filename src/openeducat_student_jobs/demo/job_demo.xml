@@ -166,5 +166,24 @@
             <field name="stock_qty">30</field>
             <field name="description">Official École Nationale Polytechnique d'Oran embroidered hoodie.</field>
         </record>
+
+        <!-- Sample Student Ideas & Feedback -->
+        <record id="demo_idea_1" model="op.student.idea">
+            <field name="name">Extend ENPO Library Hours Until 22:00 During Exams</field>
+            <field name="idea_type">idea</field>
+            <field name="category">facilities</field>
+            <field name="student_id" ref="openeducat_core.op_student_1"/>
+            <field name="description">Keeping the central library and quiet study rooms open until 22:00 during midterm and final exam weeks will help students preparing for engineering projects.</field>
+            <field name="state">open</field>
+        </record>
+
+        <record id="demo_idea_2" model="op.student.idea">
+            <field name="name">Monthly AI &amp; Robotics Hackathon with Oran Tech Partners</field>
+            <field name="idea_type">idea</field>
+            <field name="category">jobs</field>
+            <field name="student_id" ref="openeducat_core.op_student_2"/>
+            <field name="description">Partner with local Oran companies to host 24-hour engineering challenges where students can earn Campus Points and internships.</field>
+            <field name="state">under_review</field>
+        </record>
     </data>
 </odoo>

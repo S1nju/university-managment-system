@@ -8,6 +8,8 @@
                 <field name="reference"/>
                 <field name="name"/>
                 <field name="company_id"/>
+                <field name="company_type"/>
+                <field name="project_type"/>
                 <field name="schedule_type"/>
                 <field name="time_slot"/>
                 <field name="target_profile_ids" widget="many2many_tags"/>
@@ -59,6 +61,8 @@
                     <group>
                         <group string="Job &amp; Schedule">
                             <field name="company_id" domain="[('state', '=', 'validated')]"/>
+                            <field name="company_type"/>
+                            <field name="project_type"/>
                             <field name="schedule_type"/>
                             <field name="work_day"/>
                             <field name="start_hour" widget="float_time"/>

@@ -154,15 +154,24 @@
                                 <input type="text" name="name" class="form-control" placeholder="Company Name" required="required"/>
                             </div>
                             <div class="col-md-4">
+                                <select name="company_type" class="form-select">
+                                    <option value="private">Private Company / Startup</option>
+                                    <option value="public">Public / State Enterprise</option>
+                                    <option value="association">Association / Club</option>
+                                    <option value="ngo">Charity / NGO</option>
+                                    <option value="civic">Civic / Community Initiative</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
                                 <input type="text" name="industry" class="form-control" placeholder="Industry"/>
                             </div>
                             <div class="col-md-4">
                                 <input type="email" name="email" class="form-control" placeholder="Contact Email" required="required"/>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <input type="text" name="phone" class="form-control" placeholder="Phone"/>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <input type="text" name="website_url" class="form-control" placeholder="Website"/>
                             </div>
                             <div class="col-12">
@@ -273,8 +282,16 @@
                             <div class="enpo-glass-card p-4">
                                 <form action="/campus/job/post" method="post" enctype="multipart/form-data" class="row g-3">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <input type="text" name="name" class="form-control" placeholder="Job Title" required="required"/>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select name="project_type" class="form-select">
+                                            <option value="paid">Paid</option>
+                                            <option value="associative">Associative</option>
+                                            <option value="civil">Civil</option>
+                                            <option value="charity">Charity</option>
+                                        </select>
                                     </div>
                                     <div class="col-md-3">
                                         <select name="schedule_type" class="form-select">
@@ -424,6 +441,80 @@
                                 </t>
                             </div>
                         </t>
+
+                        <!-- TAB: IDEAS & FEEDBACK -->
+                        <t t-if="tab == 'ideas'">
+                            <h3 class="h4 fw-bold mb-1">Student Ideas &amp; Campus Feedback</h3>
+                            <p class="text-muted small mb-4">Propose new campus ideas, share feedback, and upvote proposals from fellow ENPO students.</p>
+
+                            <div class="enpo-glass-card p-4 mb-4">
+                                <h6 class="fw-bold mb-3">Propose an Idea or Feedback</h6>
+                                <form action="/campus/idea/propose" method="post" class="row g-2">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="col-md-6">
+                                        <input type="text" name="name" class="form-control" placeholder="Idea or Feedback Title" required="required"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="idea_type" class="form-select">
+                                            <option value="idea">Idea / Proposal</option>
+                                            <option value="feedback">Campus Feedback</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="category" class="form-select">
+                                            <option value="campus">Campus Life</option>
+                                            <option value="academic">Academics &amp; Labs</option>
+                                            <option value="jobs">Jobs &amp; Internships</option>
+                                            <option value="facilities">Facilities</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="description" class="form-control" rows="2" placeholder="Describe your idea or feedback..." required="required"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">Publish Idea</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3">
+                                <t t-foreach="ideas" t-as="idea">
+                                    <div class="enpo-glass-card p-4">
+                                        <div class="d-flex justify-content-between align-items-start gap-3">
+                                            <div>
+                                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                                    <span class="badge bg-info text-dark">
+                                                        <t t-esc="dict(idea._fields['idea_type'].selection).get(idea.idea_type)"/>
+                                                    </span>
+                                                    <span class="badge bg-light text-dark border">
+                                                        <t t-esc="dict(idea._fields['category'].selection).get(idea.category)"/>
+                                                    </span>
+                                                    <span class="badge bg-secondary"><t t-esc="idea.state"/></span>
+                                                </div>
+                                                <h5 class="fw-bold mb-1"><t t-esc="idea.name"/></h5>
+                                                <div class="small text-muted mb-2">Proposed by <t t-esc="idea.student_id.name"/></div>
+                                                <p class="small mb-0"><t t-esc="idea.description"/></p>
+                                            </div>
+                                            <div class="text-end flex-shrink-0">
+                                                <div class="fs-4 fw-bold" style="color: #0D2B52;"><t t-esc="idea.vote_count"/></div>
+                                                <div class="small text-muted mb-2">votes</div>
+                                                <t t-if="idea.id in voted_idea_ids">
+                                                    <span class="btn btn-success btn-sm disabled">Voted</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <form action="/campus/idea/vote" method="post">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="idea_id" t-att-value="idea.id"/>
+                                                        <button type="submit" class="btn btn-primary btn-sm">Upvote +1</button>
+                                                    </form>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
                     </main>
                 </div>
             </t>
@@ -515,6 +606,10 @@
                             <a href="/campus/profile?tab=problems" t-attf-class="nav-link #{tab == 'problems' and 'active' or ''}">
                                 <span><i class="fa fa-exclamation-triangle me-2"/>Problems</span>
                                 <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(problems)"/></span>
+                            </a>
+                            <a href="/campus/profile?tab=ideas" t-attf-class="nav-link #{tab == 'ideas' and 'active' or ''}">
+                                <span><i class="fa fa-lightbulb-o me-2"/>Ideas &amp; Feedback</span>
+                                <span class="badge bg-light text-dark rounded-pill"><t t-esc="len(ideas)"/></span>
                             </a>
                         </nav>
                     </aside>
@@ -622,7 +717,13 @@
                                                         <h5 class="fw-bold mb-0"><t t-esc="job.name"/></h5>
                                                         <div class="small text-muted"><t t-esc="job.company_id.name"/> • <t t-esc="job.time_slot or job.schedule_type"/> • <t t-esc="job.compensation or ''"/></div>
                                                     </div>
-                                                    <div class="d-flex gap-2">
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        <span class="badge bg-info text-dark">
+                                                            <t t-esc="dict(job._fields['project_type'].selection).get(job.project_type)"/>
+                                                        </span>
+                                                        <span class="badge bg-light text-dark border">
+                                                            <t t-esc="dict(job.company_id._fields['company_type'].selection).get(job.company_id.company_type)"/>
+                                                        </span>
                                                         <span class="badge" style="background: #F4B400; color: #0D2B52;">+<t t-esc="job.points_reward"/> pts</span>
                                                         <span class="badge" style="background: #0D2B52; color: #fff;">
                                                             <t t-esc="dict(job._fields['schedule_type'].selection).get(job.schedule_type)"/>
@@ -1001,6 +1102,80 @@
                                             </t>
                                         </tbody>
                                     </table>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- TAB: IDEAS & FEEDBACK -->
+                        <t t-if="tab == 'ideas'">
+                            <h3 class="h4 fw-bold mb-1">Student Ideas &amp; Campus Feedback</h3>
+                            <p class="text-muted small mb-4">Propose new campus ideas, share feedback, and upvote proposals from fellow ENPO students.</p>
+
+                            <div class="enpo-glass-card p-4 mb-4">
+                                <h6 class="fw-bold mb-3">Propose an Idea or Feedback</h6>
+                                <form action="/campus/idea/propose" method="post" class="row g-2">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="col-md-6">
+                                        <input type="text" name="name" class="form-control" placeholder="Idea or Feedback Title" required="required"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="idea_type" class="form-select">
+                                            <option value="idea">Idea / Proposal</option>
+                                            <option value="feedback">Campus Feedback</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="category" class="form-select">
+                                            <option value="campus">Campus Life</option>
+                                            <option value="academic">Academics &amp; Labs</option>
+                                            <option value="jobs">Jobs &amp; Internships</option>
+                                            <option value="facilities">Facilities</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="description" class="form-control" rows="2" placeholder="Describe your idea or feedback..." required="required"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">Publish Idea</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3">
+                                <t t-foreach="ideas" t-as="idea">
+                                    <div class="enpo-glass-card p-4">
+                                        <div class="d-flex justify-content-between align-items-start gap-3">
+                                            <div>
+                                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                                    <span class="badge bg-info text-dark">
+                                                        <t t-esc="dict(idea._fields['idea_type'].selection).get(idea.idea_type)"/>
+                                                    </span>
+                                                    <span class="badge bg-light text-dark border">
+                                                        <t t-esc="dict(idea._fields['category'].selection).get(idea.category)"/>
+                                                    </span>
+                                                    <span class="badge bg-secondary"><t t-esc="idea.state"/></span>
+                                                </div>
+                                                <h5 class="fw-bold mb-1"><t t-esc="idea.name"/></h5>
+                                                <div class="small text-muted mb-2">Proposed by <t t-esc="idea.student_id.name"/></div>
+                                                <p class="small mb-0"><t t-esc="idea.description"/></p>
+                                            </div>
+                                            <div class="text-end flex-shrink-0">
+                                                <div class="fs-4 fw-bold" style="color: #0D2B52;"><t t-esc="idea.vote_count"/></div>
+                                                <div class="small text-muted mb-2">votes</div>
+                                                <t t-if="idea.id in voted_idea_ids">
+                                                    <span class="btn btn-success btn-sm disabled">Voted</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <form action="/campus/idea/vote" method="post">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="idea_id" t-att-value="idea.id"/>
+                                                        <button type="submit" class="btn btn-primary btn-sm">Upvote +1</button>
+                                                    </form>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </t>
                             </div>
                         </t>

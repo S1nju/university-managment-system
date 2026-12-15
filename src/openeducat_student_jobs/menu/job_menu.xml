@@ -46,4 +46,10 @@
               parent="menu_op_campus_jobs_root"
               sequence="50"
               action="act_open_op_campus_reward_order_view"/>
+
+    <menuitem id="menu_op_student_ideas"
+              name="Student Ideas &amp; Feedback"
+              parent="menu_op_campus_jobs_root"
+              sequence="60"
+              action="act_open_op_student_idea_view"/>
 </odoo>
