@@ -455,12 +455,12 @@
                                             <tr><th>Ref</th><th>Reward</th><th>Points</th><th>Status</th></tr>
                                         </thead>
                                         <tbody>
-                                            <t t-foreach="reward_orders" t-as="ord">
+                                            <t t-foreach="reward_orders" t-as="r_order">
                                                 <tr>
-                                                    <td class="fw-semibold"><t t-esc="ord.reference"/></td>
-                                                    <td><t t-esc="ord.reward_id.name"/></td>
-                                                    <td><t t-esc="ord.points_spent"/> pts</td>
-                                                    <td><span class="badge bg-warning text-dark"><t t-esc="ord.state"/></span></td>
+                                                    <td class="fw-semibold"><t t-esc="r_order.reference"/></td>
+                                                    <td><t t-esc="r_order.reward_id.name"/></td>
+                                                    <td><t t-esc="r_order.points_spent"/> pts</td>
+                                                    <td><span class="badge bg-warning text-dark"><t t-esc="r_order.state"/></span></td>
                                                 </tr>
                                             </t>
                                         </tbody>
