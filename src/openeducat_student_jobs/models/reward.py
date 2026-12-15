@@ -53,6 +53,13 @@ class OpCampusRewardOrder(models.Model):
             vals['points_spent'] = cost
             if reward.stock_qty <= 0:
                 raise ValidationError(_('Sorry, "%s" is out of stock.') % reward.name)
+            existing = self.search([
+                ('student_id', '=', student.id),
+                ('reward_id', '=', reward.id),
+                ('state', '!=', 'cancelled'),
+            ], limit=1)
+            if existing:
+                raise ValidationError(_('You have already redeemed "%s".') % reward.name)
             if student.campus_points < cost:
                 raise ValidationError(
                     _('Not enough Campus Points! You have %s pts but need %s pts.') % (student.campus_points, cost))
