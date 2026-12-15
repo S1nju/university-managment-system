@@ -126,6 +126,7 @@
             <field name="category">equipment</field>
             <field name="points_cost">500</field>
             <field name="stock_qty">4</field>
+            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_laptop.jpg</field>
             <field name="description">Refurbished university lab laptop ready for coding, Linux, and engineering projects.</field>
         </record>
 
@@ -134,6 +135,7 @@
             <field name="category">academic</field>
             <field name="points_cost">200</field>
             <field name="stock_qty">25</field>
+            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_exam_bonus.jpg</field>
             <field name="description">Redeemable once per semester for +1 bonus point on an eligible continuous assessment or midterm.</field>
         </record>
 
@@ -142,6 +144,7 @@
             <field name="category">campus</field>
             <field name="points_cost">150</field>
             <field name="stock_qty">15</field>
+            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_gpu_pass.jpg</field>
             <field name="description">Priority reservation for ENPO Oran AI compute workstations for 1 semester.</field>
         </record>
 
@@ -150,6 +153,7 @@
             <field name="category">merch</field>
             <field name="points_cost">120</field>
             <field name="stock_qty">30</field>
+            <field name="image_url">/openeducat_student_jobs/static/src/img/reward_hoodie.jpg</field>
             <field name="description">Official École Nationale Polytechnique d'Oran embroidered hoodie.</field>
         </record>
     </data>

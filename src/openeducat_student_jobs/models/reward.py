@@ -16,6 +16,8 @@ class OpCampusReward(models.Model):
     ], string='Category', default='equipment', required=True)
     points_cost = fields.Integer(string='Points Cost', required=True, default=100)
     stock_qty = fields.Integer(string='Available Stock', required=True, default=5)
+    image_1920 = fields.Image(string='Product Image', max_width=1024, max_height=1024)
+    image_url = fields.Char(string='Static Image Path')
     description = fields.Text(string='Description')
     active = fields.Boolean(default=True)
 

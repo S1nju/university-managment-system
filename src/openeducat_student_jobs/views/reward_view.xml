@@ -20,6 +20,7 @@
         <field name="arch" type="xml">
             <form string="Reward Item">
                 <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <group>
                         <group>
                             <field name="name"/>

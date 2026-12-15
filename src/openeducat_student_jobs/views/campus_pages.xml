@@ -410,27 +410,37 @@
                             <div class="row g-3 mb-4">
                                 <t t-foreach="rewards" t-as="rwd">
                                     <div class="col-md-6 col-xl-4">
-                                        <div class="enpo-glass-card p-4 h-100 d-flex flex-column">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="badge bg-light text-dark border">
-                                                    <t t-esc="dict(rwd._fields['category'].selection).get(rwd.category)"/>
-                                                </span>
-                                                <span class="badge" style="background: #F4B400; color: #0D2B52;">
-                                                    <t t-esc="rwd.points_cost"/> pts
-                                                </span>
-                                            </div>
-                                            <h6 class="fw-bold mb-2"><t t-esc="rwd.name"/></h6>
-                                            <p class="small text-muted mb-3"><t t-esc="rwd.description or ''"/></p>
-                                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                                <small class="text-muted">Stock: <t t-esc="rwd.stock_qty"/></small>
-                                                <form action="/campus/store/redeem" method="post">
-                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                    <input type="hidden" name="reward_id" t-att-value="rwd.id"/>
-                                                    <button type="submit" class="btn-eduzin-dark btn-sm"
-                                                            t-att-disabled="rwd.stock_qty &lt;= 0 or student.campus_points &lt; rwd.points_cost">
-                                                        Redeem
-                                                    </button>
-                                                </form>
+                                        <div class="enpo-glass-card overflow-hidden h-100 d-flex flex-column">
+                                            <t t-if="rwd.image_1920">
+                                                <img t-att-src="image_data_uri(rwd.image_1920)" t-att-alt="rwd.name"
+                                                     style="width: 100%; height: 180px; object-fit: cover;"/>
+                                            </t>
+                                            <t t-elif="rwd.image_url">
+                                                <img t-att-src="rwd.image_url" t-att-alt="rwd.name"
+                                                     style="width: 100%; height: 180px; object-fit: cover;"/>
+                                            </t>
+                                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="badge bg-light text-dark border">
+                                                        <t t-esc="dict(rwd._fields['category'].selection).get(rwd.category)"/>
+                                                    </span>
+                                                    <span class="badge" style="background: #F4B400; color: #0D2B52;">
+                                                        <t t-esc="rwd.points_cost"/> pts
+                                                    </span>
+                                                </div>
+                                                <h6 class="fw-bold mb-2"><t t-esc="rwd.name"/></h6>
+                                                <p class="small text-muted mb-3"><t t-esc="rwd.description or ''"/></p>
+                                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                                    <small class="text-muted">Stock: <t t-esc="rwd.stock_qty"/></small>
+                                                    <form action="/campus/store/redeem" method="post">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="reward_id" t-att-value="rwd.id"/>
+                                                        <button type="submit" class="btn-eduzin-dark btn-sm"
+                                                                t-att-disabled="rwd.stock_qty &lt;= 0 or student.campus_points &lt; rwd.points_cost">
+                                                            Redeem
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
