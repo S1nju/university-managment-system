@@ -124,9 +124,22 @@ class OpStudentProblem(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        Student = self.env['op.student'].sudo()
         for vals in vals_list:
             if vals.get('reference', 'New') == 'New':
                 vals['reference'] = self.env['ir.sequence'].next_by_code('op.student.problem') or 'New'
+            if not vals.get('reporter_level') and vals.get('reporter_id'):
+                student = Student.browse(vals['reporter_id'])
+                if student.exists():
+                    if student.representative_level in ('class', 'promo', 'school'):
+                        vals['reporter_level'] = student.representative_level
+                    if student.represented_batch_id:
+                        vals.setdefault('batch_id', student.represented_batch_id.id)
+                        vals.setdefault('course_id', student.represented_batch_id.course_id.id)
+                        vals.setdefault('department_id', student.represented_batch_id.course_id.department_id.id)
+                    elif student.represented_course_id:
+                        vals.setdefault('course_id', student.represented_course_id.id)
+                        vals.setdefault('department_id', student.represented_course_id.department_id.id)
         return super().create(vals_list)
 
     def action_review(self):
