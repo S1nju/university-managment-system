@@ -84,16 +84,25 @@ class TestCore(TestCoreCommon):
         }
         new_student = self.op_student.create(vals)
         for student in students:
-            student._onchange_name()
+            student._onchange_name_1()
             student._check_birthdate()
             student.get_import_templates()
         new_student.create_student_user()
 
     def test_case_7_subject_registartion(self):
+        student = self.env.ref('openeducat_core.op_student_1')
+        course = student.course_detail_ids[:1].course_id or self.env.ref('openeducat_core.op_course_2')
+        batch = student.course_detail_ids[:1].batch_id or self.env.ref('openeducat_core.op_batch_1')
+        if not student.course_detail_ids.filtered(lambda c: c.course_id == course):
+            self.env['op.student.course'].create({
+                'student_id': student.id,
+                'course_id': course.id,
+                'batch_id': batch.id,
+            })
         vals = {
-            'student_id': self.env.ref('openeducat_core.op_student_1').id,
-            'course_id': self.env.ref('openeducat_core.op_course_2').id,
-            'batch_id': self.env.ref('openeducat_core.op_batch_1').id,
+            'student_id': student.id,
+            'course_id': course.id,
+            'batch_id': batch.id,
         }
         registrations = self.subject_registration.create(vals)
 
