@@ -90,4 +90,8 @@ Bilingual (`EN` / `FR`) touch-friendly self-service kiosk for ENPO departments f
 
 ## 6. Admin, Tutor & HOD Backend (`/odoo`)
 
-Administrators, Faculty/Tutors, and Heads of Department manage admissions, students, timetables, exams, elections, escalated problems, company validations, job department/specialty assignments, and reward redemptions from the Odoo 18 backend (`/odoo` → **SIS**).
+Administrators, Back Office staff, Faculty/Tutors, Librarians, and Heads of Department manage admissions, students, timetables, exams, elections, escalated problems, company validations, job department/specialty assignments, student ideas, and reward redemptions from the Odoo 18 backend (`/odoo` → **SIS**).
+
+See **[Admin Dashboard & Role Accounts](admin_roles.md)** for all role credentials and screenshots.
+
+![Admin Dashboard](screenshots/20_admin_dashboard.png)

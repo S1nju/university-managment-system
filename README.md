@@ -7,6 +7,7 @@ University management, student governance, and career platform built on **Odoo 1
 ## Documentation
 
 - **[Visual Workflows & Screenshots](docs/workflows.md)** — Walkthroughs with live screenshots for the Landing Page, Student Portal, Company Portal, Elections, Problem Reporting, Timetable, Exams, and Admin/Tutor Backend.
+- **[Admin Dashboard & Role Accounts](docs/admin_roles.md)** — Full role matrix, credentials, permissions, and screenshots for System Admin, Back Office Admin, HOD/Faculty, Librarian, Student, and Company accounts.
 - **[Modular Architecture & Data Models](docs/modules.md)** — Full inventory of the 15 OpenEduCat & custom ENPO modules, dependency graph, and entity-relationship diagram.
 - **[Technical Architecture (10,000+ Users)](docs/architecture.md)** — Production scaling guide with Nginx reverse proxy config, WebSocket routing, Odoo multi-worker tuning, PgBouncer pooling, and Redis.
 - **[AI Agent Tools API](docs/ai_agent_api.md)** — JSON REST endpoints for an AI student companion (profile, grades, timetable, jobs, apply, vote, store, problems) identified by `student_numeric_id`.
@@ -38,9 +39,13 @@ docker compose up -d
 
 | Role | Login | Password | Portal / Entry |
 | :--- | :--- | :--- | :--- |
+| **System Administrator** | `admin` | `admin` | [Odoo Backend](http://localhost:8069/odoo) |
+| **Back Office Super Admin** | `backofficeadmin@openeducat.com` | `backofficeadmin` | [Odoo Backend](http://localhost:8069/odoo) |
+| **Back Office Registrar** | `backoffice@openeducat.com` | `backoffice` | [Odoo Backend](http://localhost:8069/odoo) |
+| **HOD (GIMA) & Faculty / Tutor** | `faculty@openeducat.com` | `faculty` | [Odoo Backend](http://localhost:8069/odoo) |
+| **Librarian** | `librarian@openeducat.com` | `librarian` | [Library Backend](http://localhost:8069/odoo) |
 | **Student (ENPO ING-3 IA, Head of Class)** | `student@openeducat.com` | `student` | [Student Portal](http://localhost:8069/campus/profile) |
 | **Partner Company (Oran Tech Hub)** | `company@orantechhub.dz` | `company` | [Company Portal](http://localhost:8069/campus/company) |
-| **Administrator / Tutor** | `admin` | `admin` | [Odoo Backend](http://localhost:8069/odoo) |
 
 ### Upgrade Modules & Run Tests
 
