@@ -92,6 +92,59 @@
     font-weight: 700 !important;
 }
 
+/* Mobile Header & Offcanvas Drawer Fixes */
+#wrapwrap > header .o_header_mobile {
+    background-color: var(--enpo-blue) !important;
+}
+
+#wrapwrap > header .o_header_mobile .o_header_mobile_buttons_wrap .nav-link,
+#wrapwrap > header .o_header_mobile .o_header_mobile_buttons_wrap .btn {
+    background-color: transparent !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+#wrapwrap > header .o_header_mobile .navbar-toggler-icon {
+    filter: brightness(0) invert(1) !important;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile .top_menu {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile .nav-link,
+#wrapwrap > header .navbar #top_menu_collapse_mobile .dropdown-toggle,
+#wrapwrap > header .navbar #top_menu_collapse_mobile .dropdown-item,
+#wrapwrap > header .navbar #top_menu_collapse_mobile .o_nav_entry {
+    color: #0F172A !important;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile .nav-link:hover,
+#wrapwrap > header .navbar #top_menu_collapse_mobile .nav-link.active {
+    color: var(--enpo-blue) !important;
+    background-color: #F1F5F9 !important;
+    border-radius: 8px;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile .btn-primary,
+#wrapwrap > header .navbar #top_menu_collapse_mobile a.btn-primary {
+    background-color: var(--enpo-blue) !important;
+    color: #FFFFFF !important;
+}
+
+#wrapwrap > header .navbar #top_menu_collapse_mobile .btn-close {
+    filter: none !important;
+    color: #0F172A !important;
+}
+
 /* Reference Hero Section (Native ENPO Blue + Faint Background Image) */
 .enpo-hero-band {
     background-color: var(--enpo-blue);
