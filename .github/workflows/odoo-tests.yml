@@ -56,4 +56,4 @@ jobs:
 
       - name: Run Tests
         run: |
-          /tmp/odoo/odoo-bin -i openeducat_core,openeducat_student_election --addons-path="/tmp/odoo/addons,${{ github.workspace }}/src" -d test_db --db_host=localhost --db_user=odoo --db_password=odoo --test-enable --stop-after-init
+          /tmp/odoo/odoo-bin -i openeducat_core,openeducat_student_election,openeducat_student_jobs,born --addons-path="/tmp/odoo/addons,${{ github.workspace }}/src" -d test_db --db_host=localhost --db_user=odoo --db_password=odoo --test-enable --test-tags="/openeducat_core,/openeducat_student_election,/openeducat_student_jobs,/born" --stop-after-init
